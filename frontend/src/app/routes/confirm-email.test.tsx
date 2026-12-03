@@ -12,7 +12,7 @@ import { server } from '@/testing/mocks/server'
 import { authUrl } from '@/testing/mocks/handlers/auth'
 import { createGate, problemResponse } from '@wattwise/core/testing'
 import stubMatchMedia from '@/testing/match-media'
-import { renderRoutesAt } from '@/testing/test-utils'
+import { raiseRouteAsyncUtilTimeout, renderRoutesAt } from '@/testing/test-utils'
 import { routes } from '../router'
 
 const link = '/confirm-email?id=abc&token=t%2Bk'
@@ -66,6 +66,7 @@ describe('Confirm-email route', () => {
     const counter = { calls: 0, body: undefined as unknown }
     server.use(countingHandler(counter))
     stubMatchMedia({ width: 360 })
+    raiseRouteAsyncUtilTimeout()
     const router = createMemoryRouter(routes, { initialEntries: [link] })
     const i18n = createAppI18n()
     void i18n.changeLanguage('en')

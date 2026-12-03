@@ -1,9 +1,9 @@
 import { act, screen } from '@testing-library/react'
 import { sessionEnded, sessionStarted } from '@wattwise/core'
-import { createMemoryRouter, useLocation } from 'react-router'
-import { RouterProvider } from 'react-router/dom'
+import { useLocation } from 'react-router'
 import { describe, expect, it } from 'vitest'
-import renderWithProviders from '@/testing/test-utils'
+import { renderRoutesAt } from '@/testing/test-utils'
+import type { RenderRoutesOptions } from '@/testing/test-utils'
 import ProtectedLayout from './protected-layout'
 
 const Child = () => <p>Secret page</p>
@@ -13,15 +13,15 @@ const SignInProbe = () => {
   return <pre data-testid="state">{JSON.stringify(state?.from)}</pre>
 }
 
-const renderGuard = (options: Parameters<typeof renderWithProviders>[1]) => {
-  const router = createMemoryRouter(
+const renderGuard = (options: RenderRoutesOptions) => {
+  return renderRoutesAt(
     [
       { Component: ProtectedLayout, children: [{ path: '/devices', Component: Child }] },
       { path: '/sign-in', Component: SignInProbe },
     ],
-    { initialEntries: ['/devices?tab=2#top'] },
+    '/devices?tab=2#top',
+    options,
   )
-  return { router, ...renderWithProviders(<RouterProvider router={router} />, options) }
 }
 
 describe('ProtectedLayout', () => {

@@ -8,6 +8,7 @@ ESLint runs once from the root `eslint.config.js` across both apps and every pac
 
 - typescript-eslint `strictTypeChecked` + `stylisticTypeChecked`, `@eslint-react` (`eslint-plugin-react` doesn't support ESLint 10), `eslint-plugin-react-hooks`, and `eslint-config-prettier` last.
 - ESLint runs on TypeScript 6 while `tsc` is TypeScript 7; why, and what to watch for, is in [known-issues.md](../../docs/known-issues.md).
+- `pnpm lint` runs ESLint with a 4 GB heap (`node --max-old-space-size=4096`, so it works on every OS). Node's default heap is about a quarter of the RAM, capped at 4 GB, and a full typed run of the repo peaks near 2.7 GB: on an 8 GB machine the default (about 2 GB) runs out of memory. 4 GB is what a 16 GB machine gets by default. lint-staged and the Claude lint hook check single files and keep the default.
 
 Three more checks guard the look ([style.md](style.md#donts), [theme.md](theme.md)):
 
