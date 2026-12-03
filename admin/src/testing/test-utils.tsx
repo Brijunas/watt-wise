@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { configure, render } from '@testing-library/react'
 import { StrictMode } from 'react'
 import type { ReactElement } from 'react'
 import { createMemoryRouter } from 'react-router'
@@ -52,6 +52,14 @@ export interface RenderRoutesOptions extends RenderOptions {
   width?: number
 }
 
+/**
+ * How long `findBy*` and `waitFor` wait in a route test, in ms. The first test in a file pays the cold import of
+ * the lazy route module, which can pass Testing Library's 1000 ms default on a small machine under the parallel
+ * run. Below Vitest's 5000 ms test timeout, so a real failure still reports the missing element. `setup.ts`
+ * restores the default after each test.
+ */
+const routeAsyncUtilTimeout = 4000
+
 /** Renders the given `routes` (the app's real ones, from `app/router.tsx`) at `path` in a memory router. */
 export const renderRoutesAt = (
   routes: RouteObject[],
@@ -59,6 +67,7 @@ export const renderRoutesAt = (
   { width = 360, ...options }: RenderRoutesOptions = {},
 ) => {
   stubMatchMedia({ width })
+  configure({ asyncUtilTimeout: routeAsyncUtilTimeout })
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   return { router, ...renderWithProviders(<RouterProvider router={router} />, options) }
 }

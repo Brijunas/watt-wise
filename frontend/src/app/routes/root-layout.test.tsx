@@ -1,15 +1,12 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryRouter } from 'react-router'
-import { RouterProvider } from 'react-router/dom'
 import { http } from 'msw'
 import { selectSessionStatus } from '@wattwise/core'
-import stubMatchMedia from '@/testing/match-media'
 import { server } from '@/testing/mocks/server'
 import { authUrl } from '@/testing/mocks/handlers/auth'
 import { problemResponse } from '@wattwise/core/testing'
-import renderWithProviders from '@/testing/test-utils'
+import { renderRoutesAt } from '@/testing/test-utils'
 import { routes } from '../router'
 
 beforeEach(() => {
@@ -24,12 +21,7 @@ afterEach(() => {
 })
 
 function renderAt(path: string, width: number, session?: 'signedIn' | 'signedOut') {
-  stubMatchMedia({ width })
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  return {
-    router,
-    ...renderWithProviders(<RouterProvider router={router} />, { session }),
-  }
+  return renderRoutesAt(routes, path, { width, session })
 }
 
 describe('RootLayout', () => {
@@ -293,9 +285,7 @@ describe('RootLayout', () => {
 
   it('names the account menu in Lithuanian', async () => {
     const user = userEvent.setup()
-    stubMatchMedia({ width: 360 })
-    const router = createMemoryRouter(routes, { initialEntries: ['/'] })
-    renderWithProviders(<RouterProvider router={router} />, { session: 'signedIn', language: 'lt' })
+    renderRoutesAt(routes, '/', { session: 'signedIn', language: 'lt' })
     await screen.findByRole('heading', { level: 1, name: 'Pradžia' })
     await user.click(screen.getByRole('button', { name: 'Paskyra' }))
     expect(
