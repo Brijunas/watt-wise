@@ -184,8 +184,8 @@ describe('baseQuery', () => {
 
     const result = await ping(store, '1')
 
-    // The reset also wipes this request's own cache entry, so only the state is left to check.
-    expect(result.error).toBeUndefined()
+    // The reset also wipes this request's own cache entry and aborts the request (RTK 2.16).
+    expect(result.error).toEqual({ name: 'AbortError', message: 'reset' })
     expect(jar.sent).toHaveLength(1)
     expect(store.getState().session).toMatchObject({ status: 'signedOut', accessToken: null })
     expect(Object.keys(store.getState().api.queries)).toEqual([])

@@ -11,7 +11,7 @@ How the backend sends transactional email: the port, the messages, rendering, th
 
 ## Rendering
 
-Fluid 2.40 (Liquid) fills the placeholders and Mjml.Net 4.15 compiles the HTML part into responsive, email-safe HTML. Both are MIT, maintained, free and widely used. Liquid is safe because a template can't run code.
+Fluid 3.0 (Liquid) fills the placeholders and Mjml.Net 4.15 compiles the HTML part into responsive, email-safe HTML. Both are MIT, maintained, free and widely used. Liquid is safe because a template can't run code.
 
 `EmailRenderer` is a singleton that parses every template once and caches it. For one message it:
 

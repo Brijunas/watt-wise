@@ -3,8 +3,8 @@
 
 # deps: Node and pnpm, and the packages of the whole workspace fetched into the store from the lockfile alone.
 # Node 26 ships no corepack, so pnpm comes from npm. Its version follows mise.toml (update-deps).
-FROM node:26.13.1-trixie-slim AS deps
-RUN npm install -g pnpm@12.18.0 \
+FROM node:26.14.0-trixie-slim AS deps
+RUN npm install -g pnpm@12.26.0 \
     && mkdir /src /pnpm \
     && chown node:node /src /pnpm
 ENV HUSKY=0 \
