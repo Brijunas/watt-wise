@@ -219,7 +219,7 @@ check_stops() { # description, then the environment as -e arguments
   [ "$code" -ne 0 ] || fail "$description: the container started"
   [ "$code" -ne 124 ] || fail "$description: the container did not stop"
   pass "$description: stops with exit code $code"
-  printf '%s\n' "$output" | grep -q '05-check-settings.sh' || fail "$description: no message from the guard: $output"
+  grep -q '05-check-settings.sh' <<<"$output" || fail "$description: no message from the guard: $output"
 }
 good=(-e "API_BASE_URL=$api_a" -e "APP_URL=$app_url")
 if [ "$app" = admin ]; then good+=(-e "FRONTEND_URL=$frontend_url"); fi
