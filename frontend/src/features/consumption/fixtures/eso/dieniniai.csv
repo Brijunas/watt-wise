@@ -1,0 +1,13 @@
+﻿Vartotojo kodas;Objekto nr.;Asmens / įmonės kodas;Asmens vardas pavardė / įmonės pavadinimas;Objekto pavadinimas;Objekto tipas;Objekto adresas;Leistinoji galia, kW;Viso skaitiklių;Skaitiklio nr.;Data, valanda;Produkto rūšis;Energijos tipas;Suvartojimas;Kiekis, kWh
+"00000000";"00000000";"00000000000";Vardenis Pavardenis;GYVENAMASIS NAMAS;Saulės elektrinė savoms reikmėms;Pavyzdžio g. 1, 00000 Vilnius;"18";"1";;2025-07-03T00:00:00+03:00;DD;P+;Faktinis;"9.667"
+"00000000";"00000000";"00000000000";Vardenis Pavardenis;GYVENAMASIS NAMAS;Saulės elektrinė savoms reikmėms;Pavyzdžio g. 1, 00000 Vilnius;"18";"1";;2025-07-03T00:00:00+03:00;NK;P+;Faktinis;"5.333"
+"00000000";"00000000";"00000000000";Vardenis Pavardenis;GYVENAMASIS NAMAS;Saulės elektrinė savoms reikmėms;Pavyzdžio g. 1, 00000 Vilnius;"18";"1";;2025-07-04T00:00:00+03:00;DD;P+;Faktinis;"8.557"
+"00000000";"00000000";"00000000000";Vardenis Pavardenis;GYVENAMASIS NAMAS;Saulės elektrinė savoms reikmėms;Pavyzdžio g. 1, 00000 Vilnius;"18";"1";;2025-07-04T00:00:00+03:00;NK;P+;Faktinis;"3.163"
+"00000000";"00000000";"00000000000";Vardenis Pavardenis;GYVENAMASIS NAMAS;Saulės elektrinė savoms reikmėms;Pavyzdžio g. 1, 00000 Vilnius;"18";"1";;2025-07-05T00:00:00+03:00;DD;P+;Faktinis;"8.520"
+"00000000";"00000000";"00000000000";Vardenis Pavardenis;GYVENAMASIS NAMAS;Saulės elektrinė savoms reikmėms;Pavyzdžio g. 1, 00000 Vilnius;"18";"1";;2025-07-05T00:00:00+03:00;NK;P+;Faktinis;"4.134"
+"00000000";"00000000";"00000000000";Vardenis Pavardenis;GYVENAMASIS NAMAS;Saulės elektrinė savoms reikmėms;Pavyzdžio g. 1, 00000 Vilnius;"18";"1";;2025-07-06T00:00:00+03:00;DD;P+;Faktinis;"10.754"
+"00000000";"00000000";"00000000000";Vardenis Pavardenis;GYVENAMASIS NAMAS;Saulės elektrinė savoms reikmėms;Pavyzdžio g. 1, 00000 Vilnius;"18";"1";;2025-07-06T00:00:00+03:00;NK;P+;Faktinis;"3.409"
+"00000000";"00000000";"00000000000";Vardenis Pavardenis;GYVENAMASIS NAMAS;Saulės elektrinė savoms reikmėms;Pavyzdžio g. 1, 00000 Vilnius;"18";"1";;2025-07-03T00:00:00+03:00;VK;P-;Faktinis;"18.571"
+"00000000";"00000000";"00000000000";Vardenis Pavardenis;GYVENAMASIS NAMAS;Saulės elektrinė savoms reikmėms;Pavyzdžio g. 1, 00000 Vilnius;"18";"1";;2025-07-04T00:00:00+03:00;VK;P-;Faktinis;"19.961"
+"00000000";"00000000";"00000000000";Vardenis Pavardenis;GYVENAMASIS NAMAS;Saulės elektrinė savoms reikmėms;Pavyzdžio g. 1, 00000 Vilnius;"18";"1";;2025-07-05T00:00:00+03:00;VK;P-;Faktinis;"17.321"
+"00000000";"00000000";"00000000000";Vardenis Pavardenis;GYVENAMASIS NAMAS;Saulės elektrinė savoms reikmėms;Pavyzdžio g. 1, 00000 Vilnius;"18";"1";;2025-07-06T00:00:00+03:00;VK;P-;Faktinis;"18.150"

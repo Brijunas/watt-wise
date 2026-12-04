@@ -24,6 +24,9 @@ __pycache__/
 !admin/.env.op.development
 *.local
 
+# Real Mano ESO exports (personal data): analysed locally, never committed
+docs/research/eso-samples/
+
 # OS and editors
 .DS_Store
 .idea/

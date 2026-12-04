@@ -1,0 +1,7 @@
+﻿"Asmens / Įmonės kodas";"Vardas, pavardė / Įmonės pavadinimas";"Objekto ID";"Objekto nr.";"Skaitiklio nr.";"Priskaitymo periodas";"Produkto kodas";"Produkto pavadinimas";"Produkto rūšis";"Produkto suvartojimo kategorija";"Kiekis, Mato kWh vnt.";"Produkto suvartojimo tipas"
+"00000000000";"Vardenis Pavardenis";"0000000";"00000000";;"2024-01-01T00:00:00";"VNKSTO";"El. en. persiuntimas vienos laiko zonos tarifu";"VK";"P+";"152";"kWh";"SPR"
+"00000000000";"Vardenis Pavardenis";"0000000";"00000000";;"2024-01-01T00:00:00";"VNKGEN";"El. energijos pateiktas kiekis";"VK";"P-";"34";"kWh";"STA"
+"00000000000";"Vardenis Pavardenis";"0000000";"00000000";;"2024-02-01T00:00:00";"VNKSTO";"El. en. persiuntimas vienos laiko zonos tarifu";"VK";"P+";"138";"kWh";"SPR"
+"00000000000";"Vardenis Pavardenis";"0000000";"00000000";;"2024-02-01T00:00:00";"VNKGEN";"El. energijos pateiktas kiekis";"VK";"P-";"52";"kWh";"STA"
+"00000000000";"Vardenis Pavardenis";"0000000";"00000000";;"2024-03-01T00:00:00";"VNKSTO";"El. en. persiuntimas vienos laiko zonos tarifu";"VK";"P+";"121";"kWh";"SPR"
+"00000000000";"Vardenis Pavardenis";"0000000";"00000000";;"2024-03-01T00:00:00";"VNKGEN";"El. energijos pateiktas kiekis";"VK";"P-";"96";"kWh";"STA"

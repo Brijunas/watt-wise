@@ -53,6 +53,13 @@ A session is one sign-in on one device: the chain of refresh tokens that starts 
 - **Security headers (E6).** Every response of the Api, the Jobs host and both apps carries `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and a `Content-Security-Policy` with `frame-ancestors 'none'`. The Api's policy is `default-src 'none'`; the Scalar page outside Production and the Hangfire dashboard get a looser one, only as far as they need. The apps' policy allows scripts only from their own origin plus the hashes of their inline scripts, and connections only to their own origin and the API. The exact policies and the `Strict-Transport-Security` value are recorded here by S6.2.
 - **Inline script.** Each app's `index.html` carries one inline script, the one that applies the stored appearance (mode and glow) before first paint ([frontend/docs/architecture.md](../frontend/docs/architecture.md#appearance)). Its content is fixed at build time, so its hash is the one the apps' policy lists.
 
+## Consumption import
+
+- **Minimisation in the browser.** The browser strips personal and unneeded data from the ESO file by allow-list (timestamp, energy type, Suvartojimas quality, kWh and permitted power) before anything is uploaded; the file never reaches the server. This doesn't change that Watt-Wise is the controller of the data it receives.
+- **Second layer on the server.** The import endpoint accepts a closed numeric schema with strict JSON settings and rejects unknown fields and anything off-schema.
+- **Nothing echoed or logged.** The server never logs request bodies, readings, object names (free text), file names or validation messages that echo submitted values.
+- **Limits.** The upload rate and size limits under [Transport and limits](#transport-and-limits) apply once S6.1 ships; until then the import has none.
+
 ## Deployment
 
 How releases reach the VMs and how their secrets are kept. The repository is public, so anyone can fork it and open a pull request; nothing a pull request runs may reach a VM or a deploy credential. The deploy flow itself is under "Hosting and operations" in [technical.md](technical.md#hosting-and-operations). Deploy hosts: saturn is the Proxmox server, tethys its dev VM (Testing, and Development when run remotely), phoebe its prod VM (Staging and Production). Development runs on whatever machine the developer sets up ([environments.md](../deploy/docs/environments.md)).

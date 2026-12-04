@@ -16,7 +16,7 @@ Watt-Wise helps Lithuanian households find the cheapest electricity setup. A use
 1. User signs up / signs in.
 2. User creates a **consumption object** (e.g. home, summer house). An account can have any number of objects, each with its own uploads, current plans and results.
 3. For each object the user:
-   - uploads the hourly consumption CSV exported from the ESO "Mano ESO" portal;
+   - imports the consumption export from the ESO "Mano ESO" portal, or adds, edits and deletes individual readings by hand;
    - enters their **current grid plan** and **current supplier plan** with their pricing, so the product has a baseline to compare against.
 4. The UI shows a rich, filterable chart of consumption over time.
 5. User selects the analysis period (default: the last year from today; if data is insufficient, use whatever is available) and the cost basis (per month or per year; default month).
@@ -29,8 +29,11 @@ The UI is designed mobile-first: every screen works well on a phone and scales u
 
 ### Consumption data
 
-- Input format: ESO hourly CSV export only. The parser targets exactly what Mano ESO produces.
-- Data covers whatever period the user exported; multiple uploads per object should be merged.
+- Input: the ESO export only (a `.csv`, or a `.zip` holding one). The parser targets exactly what Mano ESO produces. Only the Valandiniai (hourly or 15-minute) export is accepted; daily and monthly exports are rejected with guidance ([consumption.md](../backend/docs/features/consumption.md#eso-export-format-and-parser-rules)).
+- Readings keep ESO's estimate flag (measured or estimated). The object keeps its permitted power from the import, which the user can edit.
+- Both consumption (P+, energy taken from the grid) and returned energy (P-) are stored and editable. The user can also add, edit and delete a single reading by hand, and delete every reading in a date range.
+- Data covers whatever period the user exported; multiple imports per object are merged. When readings differ from stored ones, the user chooses to overwrite (the default) or to fill only the missing ones.
+- Personal data in the file never leaves the browser.
 
 ### Plan catalog
 
@@ -61,11 +64,11 @@ The UI is designed mobile-first: every screen works well on a phone and scales u
 
 ## Non-goals for MVP
 
-- Prosumers (solar generation, net metering, ESO storage fees) — keep in mind in the data model, no UI.
+- No prosumer cost handling (generation, net metering, ESO storage fees) in MVP; returned energy (P-) is stored and editable but not used in calculations.
 - OAuth / third-party sign-in — designed for, not exposed in MVP.
 - Price-change alerts or notifications.
 
 ## Open questions
 
-- Whether ESO grid plan pricing requires household parameters beyond the current plan (contracted power in kW, number of phases). To be resolved when the ESO tariff structure is modeled.
+- Whether ESO grid plan pricing requires household parameters beyond the current plan (contracted power in kW, number of phases). The permitted power is now stored on the object from the ESO export; E9 decides whether grid pricing uses it, when the ESO tariff structure is modeled.
 - Exact source (API/open data vs. scraping) for each provider, to be determined per provider during implementation.
