@@ -157,7 +157,7 @@ The commands connect like `migrate` (the `.env.development` of the Cli, `owner` 
 
 ## Updating dependencies
 
-The policy (minimum release age, how majors are taken, Renovate later) is in "Dependency updates" in [technical.md](technical.md). Check [known-issues.md](known-issues.md) before touching TypeScript or typescript-eslint.
+The policy (how majors are taken, Renovate later) is in "Dependency updates" in [technical.md](technical.md). Check [known-issues.md](known-issues.md) before touching TypeScript or typescript-eslint.
 
 A full refresh (every source to latest, doc references, all checks) is the `update-deps` Claude skill; its read-only survey also runs on its own: `python3 .claude/skills/update-deps/scripts/outdated.py`.
 
@@ -168,7 +168,7 @@ A full refresh (every source to latest, doc references, all checks) is the `upda
 | `pnpm update -r -i --latest`     | Lets you pick bumps past the current range (majors) and rewrites the ranges.  |
 | `pnpm update -r --latest <name>` | Bumps one package, or a pattern such as `"@eslint/*"`, to its latest version. |
 
-If the newest release is younger than the minimum release age, pnpm picks the newest one that is old enough. After updating, run the [checks](#checks), then commit the `package.json` files and `pnpm-lock.yaml` together in their own commit.
+After updating, run the [checks](#checks), then commit the `package.json` files and `pnpm-lock.yaml` together in their own commit.
 
 ## What happens when you commit
 

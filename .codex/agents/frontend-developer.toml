@@ -32,8 +32,7 @@ there is no plan run. The docs decide, not your habits.
   dependencies. You may add or bump npm dependencies when the story needs them. Versions shared by
   `frontend` and `admin` go in the catalog in `pnpm-workspace.yaml`
   ([architecture.md](../../frontend/docs/architecture.md#shared-packages) and "Dependency updates"
-  in [technical.md](../../docs/technical.md#cross-cutting)); respect the minimum release age and
-  check [known-issues.md](../../docs/known-issues.md) before touching TypeScript or typescript-eslint.
+  in [technical.md](../../docs/technical.md#cross-cutting)); check [known-issues.md](../../docs/known-issues.md) before touching TypeScript or typescript-eslint.
 - Locale JSON, through the `frontend-translations` skill: use it for every new or changed
   user-facing text, aria text included.
 - Running `pnpm generate:api` after an endpoint change, under the rule in "Working next to other

@@ -14,7 +14,7 @@ name: wattwise-development
 
 services:
   postgres:
-    image: postgres:18.7-trixie
+    image: postgres:19.0-trixie
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?render deploy/.env, see deploy/development/compose.settings.tpl}
@@ -34,7 +34,7 @@ services:
     ports:
       - '${POSTGRES_BIND_ADDRESS:?render deploy/.env, see deploy/development/compose.settings.tpl}:${POSTGRES_PORT:?render deploy/.env, see deploy/development/compose.settings.tpl}:5432'
     volumes:
-      # PG 18 image layout: PGDATA is /var/lib/postgresql/18/docker.
+      # Image layout since PG 18: PGDATA is /var/lib/postgresql/<major>/docker, so the mount is the parent.
       - postgres-data:/var/lib/postgresql
       # db-init.sh and bootstrap.sql, run once by `mise run db-init` (deploy/postgres/db-init-run.sh).
       - ./postgres:/db-init:ro
@@ -47,7 +47,7 @@ services:
       retries: 10
 
   lgtm:
-    image: grafana/otel-lgtm:0.40.0
+    image: grafana/otel-lgtm:0.42.0
     restart: unless-stopped
     environment:
       # Grafana without a login (anonymous Admin); published on loopback only.

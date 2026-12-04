@@ -4,7 +4,9 @@ How the Watt-Wise database is set up in every environment: the roles, what each 
 
 ## Version
 
-PostgreSQL 18.7, the official `postgres:18.7-trixie` image. The same tag is pinned in the compose files and in the integration-test fixture (`PostgresContainerFixture` in `backend/tests/WattWise.Testing`); change them together. PostgreSQL 19 was still in beta when this was decided (2026-10). Moving to a new major is a planned upgrade, not a tag bump: data from an older major has to be migrated (`pg_upgrade` or dump and restore).
+PostgreSQL 19.0, the official `postgres:19.0-trixie` image. The same tag is pinned in the compose files and in the integration-test fixture (`PostgresContainerFixture` in `backend/tests/WattWise.Testing`); change them together.
+
+Until a Production environment exists, a new major is a tag bump plus a reset of the development data: each machine runs `mise run down -- -v` (the compose `down -v`), then `mise run db-init`, then `mise run up`. The image keeps its data under `/var/lib/postgresql/<major>/docker` and the stack mounts the parent, so a new major starts on an empty directory anyway. Once a Production environment exists, a major is a planned upgrade: `pg_upgrade` or dump and restore.
 
 ## Roles
 

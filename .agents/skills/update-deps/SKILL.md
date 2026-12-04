@@ -12,9 +12,9 @@ One run takes every dependency source in the repo to its newest version, majors 
 These come from upstream problems or deliberate decisions, not taste. A "latest" bump never overrides them:
 
 - **TypeScript stays split** while the TS 7 entry is open in [known-issues.md](../../../docs/known-issues.md): `typescript` is `npm:@typescript/typescript6@^6`, `@typescript/native` is `npm:typescript@^7`. `pnpm update --latest` rewrites these specifiers (to a pinned caret like `^7.0.2`, or the `typescript` alias to TS 7, which breaks ESLint), so restore both lines exactly as known-issues.md shows them.
-- **PostgreSQL never gets a major bump** ([postgres.md](../../../deploy/docs/postgres.md#version)): a major needs a dump and restore. Newest minor of the current major only, same tag in `deploy/docker-compose.development.yml` and `backend/tests/WattWise.Testing/PostgresContainerFixture.cs`.
+- **PostgreSQL takes its newest major too, until a Production environment exists** ([postgres.md](../../../deploy/docs/postgres.md#version)): the same tag goes in `deploy/docker-compose.development.yml` and `backend/tests/WattWise.Testing/PostgresContainerFixture.cs`, and a major means the dev-data reset (`mise run down -- -v`, `mise run db-init`, `mise run up`), which the report tells each machine to run. Read the major's release notes for incompatibilities with `deploy/postgres/` and the image's data path, and run `bash .github/scripts/check-first-start.sh`. Once a Production environment exists, a major is a planned upgrade (`pg_upgrade` or dump and restore) and this run takes the newest minor of the current major only.
 - **The .NET SDK version moves in `mise.toml` and `global.json` together**, so mise and the `dotnet` CLI never disagree ([backend/docs/conventions.md](../../../backend/docs/conventions.md)).
-- **Nothing younger than one day.** pnpm enforces it through `minimumReleaseAge`; for NuGet, Docker and the SDK, the survey marks such releases `too new`. Take the newest version that is old enough instead. A compromised release is usually pulled within hours.
+- **No release-age delay.** Every source goes to its latest release, a newer major included; a package is held back only for a hard rule here or an upstream blocker recorded in known-issues.md.
 - **Never `dotnet ef database update`** and never edit a generated migration to make a bump compile. The `ProductVersion` annotations in `Persistence/Migrations/` record the EF build that generated them; leave them.
 
 ## 1. Preflight
@@ -31,7 +31,7 @@ These come from upstream problems or deliberate decisions, not taste. A "latest"
 python3 .agents/skills/update-deps/scripts/outdated.py
 ```
 
-It is read-only and prints one section per source: mise tools, .NET SDK, pnpm (`pnpm outdated -r --long`, latest including majors), NuGet, Docker images, Dockerfile base images. `MAJOR` flags a major bump; `too new` flags a release under one day old. Show the user the result as one short table before changing anything, so they see the scope of the run.
+It is read-only and prints one section per source: mise tools, .NET SDK, pnpm (`pnpm outdated -r --long`, latest including majors), NuGet, Docker images, Dockerfile base images. `MAJOR` flags a major bump; the last column shows the release's age, for information. Show the user the result as one short table before changing anything, so they see the scope of the run.
 
 ## 3. Apply the updates
 
@@ -42,11 +42,12 @@ Work through the sources in this order. The SDK goes first because the NuGet cho
 - Set the survey's SDK version in `mise.toml` (`dotnet = "<version>"`) and `global.json` (`sdk.version`), then `mise install`.
 - At a GA release, follow "At .NET 11 GA" in [conventions.md](../../../backend/docs/conventions.md): `dotnet = "latest"` in mise.toml, the GA SDK and `"allowPrerelease": false` in global.json, and the comment in mise.toml removed.
 - Set `dotnet-ef` in `.config/dotnet-tools.json` to the same build as the EF Core packages, then `dotnet tool restore`.
-- Set every other tool in `.config/dotnet-tools.json` (e.g. `dotnet-stryker`) to its newest stable version that is old enough, as the survey shows, then `dotnet tool restore`.
+- Set every other tool in `.config/dotnet-tools.json` (e.g. `dotnet-stryker`) to its newest stable version, as the survey shows, then `dotnet tool restore`.
 - `mise upgrade` for the floating tools (node lts, pnpm, betterleaks). Nothing in the repo changes for those; they matter because the checks run with them. After a floating tool moves, check its behaviour still matches the repo's use. Betterleaks 1.10 stopped auto-loading `.betterleaks.toml` (the pre-commit hook now passes `--config`): scan a staged line that the allowlist covers (an `op://` reference) with `betterleaks git --staged --redact --no-banner -v --config .betterleaks.toml` and check that it passes.
 
 **JS (pnpm)**
 
+- `pnpm-workspace.yaml` must keep `minimumReleaseAge: 0`: pnpm 11+ defaults to one day, so deleting the line brings the delay back.
 - `pnpm update -r --latest` updates the manifests, the catalog in `pnpm-workspace.yaml` and `pnpm-lock.yaml`.
 - Check `git diff package.json` for the TypeScript aliases (hard rules) and restore them if rewritten, then `pnpm install`.
 
@@ -58,10 +59,10 @@ Work through the sources in this order. The SDK goes first because the NuGet cho
 
 **Docker images**
 
-- postgres: the survey's tag (same major), changed in both files named in the hard rules.
+- postgres: the survey's newest tag (a new major included, see the hard rules), changed in both files named in the hard rules.
 - Grafana LGTM and Mailpit: the survey's tag in `deploy/docker-compose.development.yml`.
 - Testcontainers fixture image tags under `backend/tests/` (e.g. the Mailpit fixture) get the same tag as their compose service; the survey doesn't see them, so `git grep` for the old tag.
-- Dockerfile base images (every `FROM` in the repo's Dockerfiles, [images.md](../../../deploy/docs/images.md#base-images)): the survey's "Dockerfile base images" section. Exact tags, never digests. The .NET SDK image tag equals `global.json`'s SDK and the aspnet and runtime tags its runtime, so they move together with the SDK step; a suffix such as `-azurelinux4.0` stays. MCR's tag list has no dates, so the survey's age column says `?`: check the release date by hand against the one-day rule.
+- Dockerfile base images (every `FROM` in the repo's Dockerfiles, [images.md](../../../deploy/docs/images.md#base-images)): the survey's "Dockerfile base images" section. Exact tags, never digests. The .NET SDK image tag equals `global.json`'s SDK and the aspnet and runtime tags its runtime, so they move together with the SDK step; a suffix such as `-azurelinux4.0` stays. MCR's tag list has no dates, so the survey's age column says `?`.
 - vsdbg in the Api and Jobs Dockerfiles (`VSDBG_VERSION`, `VSDBG_BASE_URL`, `VSDBG_SHA256_AMD64`, `VSDBG_SHA256_ARM64`): bump to getvsdbg.sh's current `latest` version and its meta base URL, with the new sha256 of both the x64 and arm64 archives, in both files ([debugging.md](../../../deploy/docs/debugging.md#bumping-vsdbg)); the survey doesn't see it.
 - The pnpm version in `frontend/Dockerfile` and `admin/Dockerfile` (`npm install -g pnpm@<version>`) follows mise's pnpm: set both to the version the pnpm step installed, and the Node tag equals mise's Node LTS.
 
@@ -126,6 +127,7 @@ Report as:
 | ------ | ------- | --- | --- | ---- |
 
 - Mark majors and say what code changed for each.
-- List what was **held back** and why (hard rule, too new, upstream blocker, provider lag).
+- List Node (mise's LTS and the Dockerfiles' Node tag) with the version in use and the latest.
+- List what was **held back** and why (hard rule, upstream blocker, provider lag).
 - Give the known-issues outcome per entry, and the result of each check.
 - Suggest one dedicated commit for all of it, manifests and `pnpm-lock.yaml` together, e.g. `Deps: refresh to latest (.NET 11 rc.2, xunit.v3 4)`.

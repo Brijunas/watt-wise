@@ -73,7 +73,7 @@ public sealed class PostgresContainerFixture : IAsyncLifetime
     }
 
     private PostgreSqlContainer BuildContainer(int hostPort) =>
-        new PostgreSqlBuilder("postgres:18.7-trixie")
+        new PostgreSqlBuilder("postgres:19.0-trixie")
             .WithUsername(AdminUser)
             .WithPassword(adminPassword)
             .WithDatabase("postgres")
