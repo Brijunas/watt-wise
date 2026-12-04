@@ -8,7 +8,7 @@ RUN npm install -g pnpm@12.26.0 \
     && mkdir /src /pnpm \
     && chown node:node /src /pnpm
 ENV HUSKY=0 \
-    npm_config_store_dir=/pnpm/store
+    pnpm_config_store_dir=/pnpm/store
 USER node
 WORKDIR /src
 COPY --chown=node pnpm-lock.yaml pnpm-workspace.yaml ./
