@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <PackageReference Include="EFCore.NamingConventions" NoWarn="NU1608" />
+    <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="Fluid.Core" />
     <PackageReference Include="Hangfire.PostgreSql" />
     <PackageReference Include="MailKit" />
