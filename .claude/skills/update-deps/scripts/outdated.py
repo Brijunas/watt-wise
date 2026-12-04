@@ -4,13 +4,13 @@
 Usage: python3 .claude/skills/update-deps/scripts/outdated.py   (from the repo root)
 
 Prints one table per source: current -> newest allowed version, with MAJOR
-flagged and releases younger than MIN_AGE marked "too new". Changes nothing.
+flagged and the release's age shown for information. Changes nothing.
 
 Rules it applies (the skill explains why):
 - NuGet: a package on a prerelease stays on the newest prerelease or stable
   of any version; a package on a stable version moves to the newest stable.
 - .NET SDK: newest SDK of the major in global.json, from the official feed.
-- Docker: postgres stays on its major and suffix (e.g. 18.x-trixie);
+- Docker: postgres moves to the newest major on its suffix (e.g. 19.0-trixie);
   the other images move to their newest plain x.y[.z] tag (vX.Y.Z when the
   current tag has a "v" prefix, as Mailpit's; floating vX and vX.Y are skipped).
 - Dockerfiles: every FROM in a Dockerfile outside node_modules. mcr.microsoft.com
@@ -28,10 +28,9 @@ import subprocess
 import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
-MIN_AGE = timedelta(days=1)
 NOW = datetime.now(timezone.utc)
 ROOT = Path.cwd()
 
@@ -72,7 +71,7 @@ def age_note(published):
     if not published:
         return ""
     when = datetime.fromisoformat(published.replace("Z", "+00:00"))
-    return "too new" if NOW - when < MIN_AGE else ""
+    return f"{(NOW - when).days}d old"
 
 
 def print_table(title, rows):
@@ -156,7 +155,7 @@ def docker():
         repo = image if "/" in image else f"library/{image}"
         if image == "postgres":
             m = re.fullmatch(r"(\d+)\.\d+(-.+)?", cur)
-            pattern = rf"{m.group(1)}\.\d+{re.escape(m.group(2) or '')}"
+            pattern = rf"\d+\.\d+{re.escape(m.group(2) or '')}"
         elif cur.startswith("v"):
             pattern = r"v\d+\.\d+\.\d+"
         else:

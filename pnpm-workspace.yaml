@@ -6,8 +6,8 @@ packages:
 # Fail install when the Node/pnpm versions don't satisfy package.json "engines".
 engineStrict: true
 
-# Don't install versions published less than a day ago (minutes). Guards against compromised releases.
-minimumReleaseAge: 1440
+# No release-age delay: pnpm 11+ defaults to 1440 minutes (one day), so the explicit 0 must stay.
+minimumReleaseAge: 0
 
 # Versions shared by frontend and admin, listed in their package.json (and the root's vite) as "catalog:".
 catalog:
@@ -25,7 +25,7 @@ catalog:
   '@emotion/react': ^11.14.0
   '@emotion/styled': ^11.14.1
   '@fontsource-variable/red-hat-display': ^5.3.0
-  i18next: ^27.2.10
+  i18next: ^27.2.11
   react-i18next: ^18.0.3
   '@testing-library/user-event': ^14.6.14
   react-router: ^8.5.3

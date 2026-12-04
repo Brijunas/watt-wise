@@ -4,7 +4,7 @@ How the Watt-Wise backend is built inside. The system-level picture (application
 
 ## Stack
 
-.NET 11, ASP.NET Core Minimal API, EF Core on PostgreSQL 18.7, Hangfire for background jobs.
+.NET 11, ASP.NET Core Minimal API, EF Core on PostgreSQL 19.0, Hangfire for background jobs.
 
 ## Solution layout
 
@@ -117,7 +117,7 @@ What the Api host serves besides the endpoints, all wired in `Program.cs`:
 
 ## Persistence
 
-- EF Core, code-first with migrations, Npgsql provider, PostgreSQL 18.7. The database roles, schemas and privileges are in [deploy/docs/postgres.md](../../deploy/docs/postgres.md).
+- EF Core, code-first with migrations, Npgsql provider, PostgreSQL 19.0. The database roles, schemas and privileges are in [deploy/docs/postgres.md](../../deploy/docs/postgres.md).
 - NodaTime types are mapped through the Npgsql NodaTime plugin; all timestamps are `timestamptz` in UTC.
 - Table and column names are snake_case, through EFCore.NamingConventions.
 - Application tables live in the `app` schema (`HasDefaultSchema("app")`). The history table `__ef_migrations_history` lives in its own `migrations` schema, which no app role can reach ([postgres.md](../../deploy/docs/postgres.md#schemas-and-privileges)).
