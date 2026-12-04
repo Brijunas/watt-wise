@@ -11,7 +11,8 @@ Rules it applies (the skill explains why):
   of any version; a package on a stable version moves to the newest stable.
 - .NET SDK: newest SDK of the major in global.json, from the official feed.
 - Docker: postgres stays on its major and suffix (e.g. 18.x-trixie);
-  the other images move to their newest plain x.y[.z] tag.
+  the other images move to their newest plain x.y[.z] tag (vX.Y.Z when the
+  current tag has a "v" prefix, as Mailpit's; floating vX and vX.Y are skipped).
 - Dockerfiles: every FROM in a Dockerfile outside node_modules. mcr.microsoft.com
   images stay on their major.minor and suffix (11.0.0-azurelinux4.0 -> newest
   11.0.x-azurelinux4.0; the SDK also on its feature band, 11.0.1xx); MCR's tag list has
@@ -43,9 +44,14 @@ def fetch_json(url):
     return json.loads(body)
 
 
+def bare(v):
+    """The version without a leading "v" ("v1.33.1" -> "1.33.1")."""
+    return v.removeprefix("v")
+
+
 def version_key(v):
-    """Sort key for SemVer-like versions ("11.0.0-rc.1.26425.128", "18.6")."""
-    core, _, pre = v.partition("-")
+    """Sort key for SemVer-like versions ("11.0.0-rc.1.26425.128", "18.6", "v1.33.1")."""
+    core, _, pre = bare(v).partition("-")
     nums = tuple(int(p) if p.isdigit() else 0 for p in core.split("."))
     nums += (0,) * (4 - len(nums))
     if not pre:
@@ -55,7 +61,7 @@ def version_key(v):
 
 
 def major(v):
-    return v.split(".")[0]
+    return bare(v).split(".")[0]
 
 
 def is_pre(v):
@@ -151,6 +157,8 @@ def docker():
         if image == "postgres":
             m = re.fullmatch(r"(\d+)\.\d+(-.+)?", cur)
             pattern = rf"{m.group(1)}\.\d+{re.escape(m.group(2) or '')}"
+        elif cur.startswith("v"):
+            pattern = r"v\d+\.\d+\.\d+"
         else:
             pattern = r"\d+\.\d+(\.\d+)?"
         tags = docker_tags(repo, pattern)
