@@ -23,6 +23,7 @@
     "@wattwise/core": "workspace:*",
     "@wattwise/i18n": "workspace:*",
     "@wattwise/ui": "workspace:*",
+    "fflate": "catalog:",
     "i18next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
