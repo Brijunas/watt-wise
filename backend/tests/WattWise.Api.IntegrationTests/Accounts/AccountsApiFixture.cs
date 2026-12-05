@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -78,6 +79,42 @@ public sealed class AccountsApiFixture(PostgresContainerFixture postgres) : IAsy
     /// <summary>A client of a host with <paramref name="configure"/> applied to its services, on the same database.</summary>
     public HttpClient CreateClientWith(Action<IServiceCollection> configure) =>
         factory!.WithWebHostBuilder(builder => builder.ConfigureTestServices(configure)).CreateClient();
+
+    /// <summary>A client of a host with <paramref name="settings"/> layered over its configuration and <paramref name="configure"/> applied to its services, on the same database.</summary>
+    public HttpClient CreateClientWith(Action<IServiceCollection> configure, IReadOnlyDictionary<string, string?> settings) =>
+        factory!.WithWebHostBuilder(builder =>
+        {
+            builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(settings));
+            builder.ConfigureTestServices(configure);
+        }).CreateClient();
+
+    /// <summary>POSTs text exactly as written with the given content type (a body no JSON serializer would write, such as a bare <c>NaN</c>).</summary>
+    public Task<HttpResponseMessage> PostTextAsync(string path, string? bearer, string body, string contentType = "application/json", string? traceparent = null)
+    {
+        HttpClient client = factory!.CreateClient();
+        StringContent content = new(body, System.Text.Encoding.UTF8);
+        content.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse(contentType);
+        HttpRequestMessage request = new(HttpMethod.Post, path) { Content = content };
+        if (bearer is not null)
+        {
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", bearer);
+        }
+
+        if (traceparent is not null)
+        {
+            request.Headers.Add("traceparent", traceparent);
+        }
+
+        return client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Runs a statement as the <c>api</c> role, such as a row the Api itself never writes (a manual reading).</summary>
+    public async Task ExecuteAsync(FormattableString sql)
+    {
+        await using AsyncServiceScope scope = issuer!.CreateAsyncScope();
+        AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.ExecuteSqlAsync(sql, TestContext.Current.CancellationToken);
+    }
 
     public Task<HttpResponseMessage> PostRawAsync(string path, HttpContent content)
     {

@@ -52,10 +52,11 @@ public static class DependencyInjection
         return services;
     }
 
-    /// <summary>Registers the consumption ports: the objects' repository and read port.</summary>
+    /// <summary>Registers the consumption ports: the repositories of objects and readings and the read port.</summary>
     private static IServiceCollection AddConsumption(this IServiceCollection services)
     {
         services.AddScoped<IConsumptionObjectRepository, ConsumptionObjectRepository>();
+        services.AddScoped<IReadingRepository, ReadingRepository>();
         services.AddScoped<IConsumptionQueries, ConsumptionQueries>();
         return services;
     }

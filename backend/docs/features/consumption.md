@@ -20,7 +20,7 @@ A consumption object is a place whose electricity use the user tracks (a home, a
 
 ## Where the code lives
 
-The feature's word is `Consumption` in every project ([architecture.md](../architecture.md#folders)): a `Consumption/` folder in Domain, Application, Infrastructure and Api, and the same in the test projects. S7.3 and S7.4 add their types to this list. The browser side lives in the frontend's `consumption` feature ([structure.md](../../../frontend/docs/structure.md#features)); S7.6 decides where the parser sits.
+The feature's word is `Consumption` in every project ([architecture.md](../architecture.md#folders)): a `Consumption/` folder in Domain, Application, Infrastructure and Api, and the same in the test projects. S7.4 adds its types to this list. The browser side lives in the frontend's `consumption` feature ([structure.md](../../../frontend/docs/structure.md#features)); S7.6 decides where the parser sits.
 
 S7.2's types:
 
@@ -29,16 +29,25 @@ S7.2's types:
 - **Infrastructure:** `ConsumptionObjectConfiguration`, `ConsumptionObjectRepository` and `ConsumptionQueries`; `UnitOfWork` turns a PostgreSQL unique violation into `UniqueConflictException`.
 - **Api:** `ConsumptionEndpointModule` with `CreateConsumptionObjectRequest`, `UpdateConsumptionObjectRequest` and `ConsumptionObjectResponse`.
 
+S7.3's types:
+
+- **Domain:** `Reading` (`Create`), the enums `EnergyType` (with `EnergyTypeCodes` for `P+` and `P-`), `ReadingSource`, `ReadingQuality` and `ConflictPolicy`, `ImportSeries` (`SlotStart`, the one place an index becomes a UTC instant), `ImportBounds`, and the pure `ReadingImportPlanner` that returns an `ImportPlan` with its `ImportSample`s; `ConsumptionObject.SetPermittedPower`.
+- **Application:** `ImportReadingsCommand` with `ImportReadingsCommandHandler`, `ImportReadingsCommandValidator` and `ImportSeriesValidator`, `ImportSummary`, `PermittedPowerChange`, the port `IReadingRepository` and `IConsumptionObjectRepository.GetForUpdateAsync`.
+- **Infrastructure:** `ReadingConfiguration`, `ReadingColumnText` (the text of the enum columns, shared by EF and the bulk insert), `ReadingRepository` (a parameterized delete and a binary `COPY` on the transaction's connection) and the `FOR UPDATE` read of `ConsumptionObjectRepository`.
+- **Api:** the import endpoint in `ConsumptionEndpointModule`, `ImportReadingsRequest`, `ImportSeriesRequest`, `ImportReadingsResponse`, `ImportSampleResponse`, `PermittedPowerChangeResponse`, the `Json/` folder (`ImportJsonOptions`, the converters of the energy type, the conflict policy, the source, UTC times and the capped arrays) and a schema transformer in `OpenApi/` that gives those enums their values.
+
 ## Model
 
 - **`ConsumptionObject`**: id, account id, name, normalized name and permitted power (kW, plain `numeric` with no precision, nullable). Another aggregate of the account; deleting the account or the object deletes its readings. The table `app.consumption_objects` has a foreign key to the account with cascade delete and a unique index on account id and normalized name.
 - **`Reading`**: object id, energy type, UTC start (`timestamptz`), duration (15 or 60 minutes), kWh (`numeric(12,3)`), source and quality. The key is object, energy type and UTC start, and readings of one object and energy type never overlap: an hour is never stored at two resolutions.
+- **The table `app.readings`:** columns `object_id`, `energy_type` (text `P+` or `P-`), `start_utc`, `duration_minutes` (`smallint`), `kwh`, `source` (`imported` or `manual`) and `quality` (`measured` or `estimated`), primary key (`object_id`, `energy_type`, `start_utc`). Its foreign key to `consumption_objects` cascades on delete, so deleting an object or the account deletes its readings. Check constraints: the duration is 15 or 60, the start is a whole multiple of the duration since the epoch, kWh is at least 0, and the energy type, source and quality are among their stored values.
+- **No overlap is kept in code.** An hour and its quarters have different keys, so the key can't stop them overlapping, and an exclusion constraint would need the `btree_gist` extension (a privilege and bootstrap change). Instead every write of readings runs in a transaction that first locks the object's row (`SELECT … FOR UPDATE`), and plans against the readings read after the lock. Two imports of one object run one after the other, and an update or delete of the object waits for the import.
 - Readings are stored at the resolution they arrive in, never summed or split. Time is UTC in storage; Europe/Vilnius days exist only at the edges (range dates in S7.4, the ESO file's offsets).
-- The objects' table is in the regenerated `Initial` migration; S7.3 adds the readings' ([architecture.md](../architecture.md#persistence)).
+- Both tables are in the regenerated `Initial` migration ([architecture.md](../architecture.md#persistence)).
 
 ## Bounds and names
 
-- kWh is at least 0 with at most 3 decimals and has no maximum; it fits `numeric(12,3)`.
+- kWh is at least 0 with at most 3 decimals (by value) and at most 999999999.999, the bound of `numeric(12,3)`.
 - One import spans at most 37 months. A start is aligned to its resolution (a quarter hour or an hour).
 - The name is trimmed, 1 to 60 characters, and unique per account ignoring case. The 60 counts UTF-16 code units (C#'s string length, the same as a JavaScript string's `length`, so the frontend's `maxLength` agrees); PostgreSQL's `varchar(60)` counts code points, so a valid name always fits. Uniqueness is on the **normalized name**: the trimmed name in NFKC form, lowercased invariantly, computed in .NET (`ConsumptionObject.NormalizeName`) so it doesn't depend on the database's locale. The column has no length limit, because NFKC can lengthen a name. A create or rename onto a taken name answers `Consumption.NameTaken`; a race between two requests is caught by the unique index and answers the same. A rename that only changes the case of the object's own name succeeds.
 - Permitted power is greater than 0 with at most 3 decimals (by value: `1.500` is fine), or empty (`null`). It is stored as an unbounded `numeric`, so a large value is valid and never a 500.
@@ -47,7 +56,7 @@ S7.2's types:
 
 ## Endpoints
 
-All under `/api/v1` and signed-in only. This lists paths and verbs; S7.2 filled in the objects below, S7.3 and S7.4 add the rest under `Consumption.*` ([error-handling.md](../error-handling.md#the-contract-clients-see)).
+All under `/api/v1` and signed-in only. This lists paths and verbs; S7.2 filled in the objects and S7.3 the import below, S7.4 adds the rest under `Consumption.*` ([error-handling.md](../error-handling.md#the-contract-clients-see)).
 
 | Path                                 | Verbs                          | What                                                                            |
 | ------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------- |
@@ -65,19 +74,78 @@ All under `/api/v1` and signed-in only. This lists paths and verbs; S7.2 filled 
 | `GET /consumption-objects`         | 200, an array in creation order, to the millisecond (by id, a version 7 GUID with no counter, so objects created in the same millisecond may list in either order) | 401                |
 | `POST /consumption-objects`        | 201 with the object and no `Location` (there is no `GET` by id)                                                                                                    | 400, 401, 409      |
 | `PUT /consumption-objects/{id}`    | 200 with the object; a full replace, `null` clears the permitted power                                                                                             | 400, 401, 404, 409 |
-| `DELETE /consumption-objects/{id}` | 204; deletes the object and, once S7.3 adds them, its readings                                                                                                     | 401, 404           |
+| `DELETE /consumption-objects/{id}` | 204; deletes the object and its readings (the foreign key's cascade)                                                                                               | 401, 404           |
 
 - Deleting an account deletes its objects through the foreign key's cascade.
-- **Import request:** one series per energy type, `{energyType, resolutionMinutes, startUtc, values[], estimated[]}`, where `values` holds kWh (null for a missing slot) and `estimated` the indexes of the estimated slots; plus `permittedPowerKw?`, `conflictPolicy` and `dryRun`. The JSON settings are strict ([security.md](../../../docs/security.md#consumption-import)).
-- **`dryRun` response:** counts of new, identical and differing readings, how many differing ones are manual edits, up to 5 samples (stored against file) and the permitted power change. A commit answers with the same counts of what it wrote.
+  **Import** (S7.3), `POST /consumption-objects/{id}/imports`. The handler reads the body itself under the strict JSON settings of [security.md](../../../docs/security.md#consumption-import); a body those reject (or `null`) is a 400 `General.BadRequest` with a fixed detail, a non-JSON content type is a 415, and a rule below that the validator checks is a 400 `Validation.Failed` with one message per field (`series[0].values`), never one per element and never repeating a value.
+
+```json
+{
+  "series": [
+    {
+      "energyType": "P+",
+      "resolutionMinutes": 15,
+      "startUtc": "2026-01-01T22:00:00Z",
+      "values": [0.123, null],
+      "estimated": [0]
+    }
+  ],
+  "permittedPowerKw": 7.5,
+  "conflictPolicy": "overwrite",
+  "dryRun": true
+}
+```
+
+- **Required:** every member except `permittedPowerKw` (a number; `null` or missing leaves the object's power alone).
+- **`series`:** one or two, with distinct `energyType` (`"P+"` or `"P-"`). `resolutionMinutes` is 15 or 60.
+- **`startUtc`:** written in UTC (`Z` or `+00:00`) and aligned to the resolution. It is the first slot's start; slot `i` starts at `startUtc + i × resolution`, the only time conversion the server makes. The Vilnius-to-UTC conversion, DST days included, is the browser's.
+- **`values`:** at least one, not all `null`, each at least 0, at most 3 decimals and at most 999999999.999. A `null` is a slot with no reading. The span (`values.length × resolution`) ends within 37 calendar months of `startUtc`, counted in UTC.
+- **`estimated`:** strictly ascending indexes into `values`, each of a slot that is not `null`; those readings get the quality `estimated`, the others `measured`.
+- **`conflictPolicy`:** `"overwrite"` or `"fillMissing"`.
+- **Response** (200, dry run and commit alike):
+
+```json
+{
+  "dryRun": true,
+  "newReadings": 0,
+  "identicalReadings": 0,
+  "differingReadings": 0,
+  "differingManualReadings": 0,
+  "writtenReadings": 0,
+  "samples": [
+    {
+      "energyType": "P+",
+      "startUtc": "…",
+      "resolutionMinutes": 15,
+      "storedKwh": 1.5,
+      "fileKwh": 2,
+      "storedSource": "manual"
+    }
+  ],
+  "permittedPowerChange": { "fromKw": null, "toKw": 7.5 }
+}
+```
+
+- **Counts** are in file readings: the slots of `values` that are not `null`. `writtenReadings` is what was written; in a dry run, what the commit would write under the chosen policy. `permittedPowerChange` is `null` when the power stays.
+- **Formats:** a sample's `startUtc` is ISO 8601 with `+00:00`, and every kWh comes back as a JSON number; a stored value keeps the column's scale (`2.000`, which a JSON reader sees as `2`).
+- **Errors:** 400, 401, 404 (`Consumption.ObjectNotFound`, unknown and another account's alike) and 415.
 
 ## Conflict rules
 
-- A dry run counts and writes nothing. The commit recomputes everything and applies the policy in one transaction; a failure part-way through rolls it back.
-- **Identical readings** (equal kWh at 3 decimals; for mixed resolutions the sum of the quarters) are never asked about and never rewritten.
-- **Differing readings** follow the policy. `overwrite` replaces the stored value and is the UI's default; `fillMissing` keeps stored readings and writes only the slots with none. An overwritten reading takes the file's source and quality.
-- **Finer always wins.** Incoming 15-minute readings replace a stored hour whose sum equals theirs without asking; if the sums differ, the policy decides. Incoming hourly readings over stored quarters are compared with the quarters' sum: when equal the stored quarters stay (finer wins), when different the policy decides (`overwrite` replaces the quarters with the hour).
-- **Permitted power** is filled when the object has none, updated when the file differs, and the summary reports it either way. The user can edit it at any time.
+- A dry run counts and writes nothing. The commit recomputes everything and applies the policy in one transaction; a failure part-way through rolls it back. A dry run is a snapshot read without a lock, so the commit's counts may differ if the readings changed in between.
+- **Identical readings** (equal kWh by value; for mixed resolutions the sum of the quarters) are never asked about and never rewritten.
+- **Differing readings** follow the policy. `overwrite` replaces the stored value and is the UI's default; `fillMissing` keeps stored readings and writes only the slots with none. An overwritten reading takes the file's source (`imported`) and quality.
+- **Finer always wins** when an hour and its quarters carry the same energy; the rules for mixed resolutions are below.
+- **Permitted power** is filled when the object has none and updated when the file's value differs, under either policy (the policy is about readings). The summary reports the change, and the user can edit the power at any time.
+
+How the planner counts ([`ReadingImportPlanner`](#where-the-code-lives), per series):
+
+- **Counts are in file readings**, the non-null slots. A `null` slot counts as nothing, and a stored reading in a `null` slot stays, except as the next rule says for a stored hour.
+- **Same resolution:** equal kWh is identical and not written; a different kWh is differing and the policy decides; an empty slot is new and written.
+- **File quarters over a stored hour** (also an hour a series only partly covers, at its edge): the hour is compared with the sum of the file's non-null quarters in it. Equal sums: finer wins whatever the policy, the hour is replaced by the quarters, which count as identical and are written; a stored `manual` hour is replaced by `imported` quarters and is not counted as a manual edit, since the energy is unchanged. Different sums: each quarter counts as differing; `overwrite` swaps the hour for the quarters, `fillMissing` keeps the hour. A stored hour that the file's quarters cover only in part (some quarters `null`, or the series ending inside the hour) is compared with the sum of the file's non-null quarters and, when replaced (an equal sum, or `overwrite` on a different one), is replaced as a whole by those quarters.
+- **A file hour over stored quarters** (1 to 4 present): compared with the sum of the quarters present. Equal: identical, the quarters stay and nothing is written. Different: the hour counts as 1 differing; `overwrite` deletes the quarters and writes the hour, `fillMissing` keeps them.
+- **Manual edits:** a differing group counts in `differingManualReadings` (by the same units as `differingReadings`) when any stored reading in it has the source `manual`. An identical group is never counted, whatever its source.
+- **Samples:** the first 5 differing groups in time order, `P+` before `P-`. A group of mixed resolutions is shown at the hour, with the stored sum or hour against the file's sum or hour. `storedSource` is `manual` when any stored reading of the group is.
 
 ## ESO export format and parser rules
 

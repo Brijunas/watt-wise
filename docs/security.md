@@ -56,7 +56,14 @@ A session is one sign-in on one device: the chain of refresh tokens that starts 
 ## Consumption import
 
 - **Minimisation in the browser.** The browser strips personal and unneeded data from the ESO file by allow-list (timestamp, energy type, Suvartojimas quality, kWh and permitted power) before anything is uploaded; the file never reaches the server. This doesn't change that Watt-Wise is the controller of the data it receives.
-- **Second layer on the server.** The import endpoint accepts a closed numeric schema with strict JSON settings and rejects unknown fields and anything off-schema.
+- **Second layer on the server.** The import endpoint accepts a closed numeric schema and rejects unknown fields and anything off-schema. It reads its body itself with its own strict JSON settings (`ImportJsonOptions`), used by this endpoint only; the Api's global JSON settings are unchanged. A body that breaks one is a 400 whose detail is fixed text: the exception's text is never returned or logged.
+  - A copy of .NET's `JsonSerializerOptions.Strict`: unknown members, duplicate keys and a `null` for a non-null member are rejected, names are case-sensitive and a missing required member fails.
+  - Numbers must be JSON numbers (no quoted numbers, no `NaN` or `Infinity`); an out-of-range number fails to parse.
+  - Enum values are exact strings (`"P+"`, `"P-"`, `"overwrite"`, `"fillMissing"`): case-sensitive, and no integer is accepted.
+  - `startUtc` must end in `Z` or `+00:00`; a time with another offset or none is rejected.
+  - The maximum depth is 4, the body's own: the object, `series`, one series and its `values`.
+  - `values` and `estimated` stop with an error at the first element past 108,576, a loose cap above the 108,192 slots that 37 months need at 15 minutes (the validator's span rule is the real bound). The cap limits the elements built, not the bytes read; the body size limit (E6) bounds those.
+  - The content type must be JSON, or the answer is 415.
 - **Nothing echoed or logged.** The server never logs request bodies, readings, object names (free text), file names or validation messages that echo submitted values.
 - **Limits.** The upload rate and size limits under [Transport and limits](#transport-and-limits) apply once S6.1 ships; until then the import has none.
 

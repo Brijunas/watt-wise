@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204221336_Initial";
+    public override string LastMigrationId => "20261205013101_Initial";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -330,6 +330,58 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("consumption_objects", "app");
             });
 
+        modelBuilder.Entity("WattWise.Domain.Consumption.Reading", b =>
+            {
+                b.Property<Guid>("ObjectId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("object_id");
+
+                b.Property<string>("EnergyType")
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)")
+                    .HasColumnName("energy_type");
+
+                b.Property<Instant>("StartUtc")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("start_utc");
+
+                b.Property<short>("DurationMinutes")
+                    .HasColumnType("smallint")
+                    .HasColumnName("duration_minutes");
+
+                b.Property<decimal>("Kwh")
+                    .HasColumnType("numeric(12,3)")
+                    .HasColumnName("kwh");
+
+                b.Property<string>("Quality")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("quality");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("source");
+
+                b.HasKey("ObjectId", "EnergyType", "StartUtc")
+                    .HasName("pk_readings");
+
+                b.ToTable("readings", "app", t =>
+                    {
+                        t.HasCheckConstraint("ck_readings_duration", "duration_minutes IN (15, 60)");
+
+                        t.HasCheckConstraint("ck_readings_energy_type", "energy_type IN ('P+', 'P-')");
+
+                        t.HasCheckConstraint("ck_readings_kwh", "kwh >= 0");
+
+                        t.HasCheckConstraint("ck_readings_quality", "quality IN ('measured', 'estimated')");
+
+                        t.HasCheckConstraint("ck_readings_source", "source IN ('imported', 'manual')");
+
+                        t.HasCheckConstraint("ck_readings_start_aligned", "mod(extract(epoch from start_utc), duration_minutes * 60) = 0");
+                    });
+            });
+
         modelBuilder.Entity("WattWise.Infrastructure.Accounts.AccountIdentity", b =>
             {
                 b.Property<Guid>("Id")
@@ -600,6 +652,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_consumption_objects_accounts_account_id");
+            });
+
+        modelBuilder.Entity("WattWise.Domain.Consumption.Reading", b =>
+            {
+                b.HasOne("WattWise.Domain.Consumption.ConsumptionObject", null)
+                    .WithMany()
+                    .HasForeignKey("ObjectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_readings_consumption_objects_object_id");
             });
 
         modelBuilder.Entity("WattWise.Infrastructure.Accounts.AccountIdentity", b =>

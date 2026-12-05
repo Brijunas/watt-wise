@@ -8,9 +8,12 @@ namespace WattWise.Infrastructure.Persistence.Configurations;
 
 internal sealed class ConsumptionObjectConfiguration : IEntityTypeConfiguration<ConsumptionObject>
 {
+    /// <summary>The table's name; the raw SQL that locks a row names it too.</summary>
+    public const string TableName = "consumption_objects";
+
     public void Configure(EntityTypeBuilder<ConsumptionObject> builder)
     {
-        builder.ToTable("consumption_objects");
+        builder.ToTable(TableName);
         builder.HasKey(consumptionObject => consumptionObject.Id);
         builder.Property(consumptionObject => consumptionObject.Id).ValueGeneratedNever();
         builder.Property(consumptionObject => consumptionObject.Name).HasMaxLength(ConsumptionObject.NameMaxLength).IsRequired();
