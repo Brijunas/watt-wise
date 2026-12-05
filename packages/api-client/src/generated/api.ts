@@ -63,6 +63,41 @@ const injectedRtkApi = api.injectEndpoints({
     signOutEverywhere: build.mutation<SignOutEverywhereApiResponse, SignOutEverywhereApiArg>({
       query: () => ({ url: `/api/v1/auth/sign-out-everywhere`, method: 'POST' }),
     }),
+    listConsumptionObjects: build.query<
+      ListConsumptionObjectsApiResponse,
+      ListConsumptionObjectsApiArg
+    >({
+      query: () => ({ url: `/api/v1/consumption-objects` }),
+    }),
+    createConsumptionObject: build.mutation<
+      CreateConsumptionObjectApiResponse,
+      CreateConsumptionObjectApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/consumption-objects`,
+        method: 'POST',
+        body: queryArg.body,
+      }),
+    }),
+    updateConsumptionObject: build.mutation<
+      UpdateConsumptionObjectApiResponse,
+      UpdateConsumptionObjectApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/consumption-objects/${queryArg.id}`,
+        method: 'PUT',
+        body: queryArg.body,
+      }),
+    }),
+    deleteConsumptionObject: build.mutation<
+      DeleteConsumptionObjectApiResponse,
+      DeleteConsumptionObjectApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/consumption-objects/${queryArg.id}`,
+        method: 'DELETE',
+      }),
+    }),
   }),
   overrideExisting: false,
 })
@@ -111,6 +146,21 @@ export type EndSessionApiArg = {
 }
 export type SignOutEverywhereApiResponse = unknown
 export type SignOutEverywhereApiArg = void
+export type ListConsumptionObjectsApiResponse = /** status 200 OK */ ConsumptionObjectResponse[]
+export type ListConsumptionObjectsApiArg = void
+export type CreateConsumptionObjectApiResponse = /** status 201 Created */ ConsumptionObjectResponse
+export type CreateConsumptionObjectApiArg = {
+  body: (null | null) | CreateConsumptionObjectRequest
+}
+export type UpdateConsumptionObjectApiResponse = /** status 200 OK */ ConsumptionObjectResponse
+export type UpdateConsumptionObjectApiArg = {
+  id: string
+  body: (null | null) | UpdateConsumptionObjectRequest
+}
+export type DeleteConsumptionObjectApiResponse = unknown
+export type DeleteConsumptionObjectApiArg = {
+  id: string
+}
 export type AboutResponse = {
   name: string
   version: string
@@ -177,6 +227,19 @@ export type SessionResponse = {
   lastUsedAt: string
   current: boolean
 }
+export type ConsumptionObjectResponse = {
+  id: string
+  name: string
+  permittedPowerKw: number | null
+}
+export type CreateConsumptionObjectRequest = {
+  name: string | null
+  permittedPowerKw: number | null
+}
+export type UpdateConsumptionObjectRequest = {
+  name: string | null
+  permittedPowerKw: number | null
+}
 export const {
   useGetAboutQuery,
   useGetMeQuery,
@@ -192,4 +255,8 @@ export const {
   useListSessionsQuery,
   useEndSessionMutation,
   useSignOutEverywhereMutation,
+  useListConsumptionObjectsQuery,
+  useCreateConsumptionObjectMutation,
+  useUpdateConsumptionObjectMutation,
+  useDeleteConsumptionObjectMutation,
 } = injectedRtkApi

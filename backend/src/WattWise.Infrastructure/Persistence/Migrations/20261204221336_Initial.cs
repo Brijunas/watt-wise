@@ -7,7 +7,7 @@ using NodaTime;
 namespace WattWise.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261112075918_Initial : Migration
+public partial class _20261204221336_Initial : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -54,6 +54,29 @@ public partial class _20261112075918_Initial : Migration
             constraints: table =>
             {
                 table.PrimaryKey("pk_roles", x => x.id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "consumption_objects",
+            schema: "app",
+            columns: table => new
+            {
+                id = table.Column<Guid>(type: "uuid", nullable: false),
+                account_id = table.Column<Guid>(type: "uuid", nullable: false),
+                name = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                normalized_name = table.Column<string>(type: "text", nullable: false),
+                permitted_power_kw = table.Column<decimal>(type: "numeric", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("pk_consumption_objects", x => x.id);
+                table.ForeignKey(
+                    name: "fk_consumption_objects_accounts_account_id",
+                    column: x => x.account_id,
+                    principalSchema: "app",
+                    principalTable: "accounts",
+                    principalColumn: "id",
+                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -316,6 +339,13 @@ public partial class _20261112075918_Initial : Migration
             column: "role_id");
 
         migrationBuilder.CreateIndex(
+            name: "ix_consumption_objects_account_id_normalized_name",
+            schema: "app",
+            table: "consumption_objects",
+            columns: new[] { "account_id", "normalized_name" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "ix_email_requests_account_id",
             schema: "app",
             table: "email_requests",
@@ -406,6 +436,10 @@ public partial class _20261112075918_Initial : Migration
     {
         migrationBuilder.DropTable(
             name: "account_roles",
+            schema: "app");
+
+        migrationBuilder.DropTable(
+            name: "consumption_objects",
             schema: "app");
 
         migrationBuilder.DropTable(

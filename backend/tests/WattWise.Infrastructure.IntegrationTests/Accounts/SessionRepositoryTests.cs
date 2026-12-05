@@ -205,7 +205,8 @@ public class SessionRepositoryTests(DatabaseFixture fixture) : IClassFixture<Dat
         Exception? thrown = await Record.ExceptionAsync(
             () => AddAsync(provider, Session.Start(accountId, "Chrome on Windows", "stamp", hash, SignedInAt, ExpiresAt)));
 
-        Assert.Equal("23505:ix_refresh_tokens_token_hash", AccountsTestSupport.ViolationOf(thrown));
+        // The unit of work reports every unique violation as a UniqueConflictException that carries the DbUpdateException.
+        Assert.Equal("23505:ix_refresh_tokens_token_hash", AccountsTestSupport.ViolationOf(Assert.IsType<UniqueConflictException>(thrown).InnerException));
     }
 
     [Fact]
