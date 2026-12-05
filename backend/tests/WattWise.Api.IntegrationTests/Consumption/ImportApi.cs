@@ -32,7 +32,7 @@ internal static class ImportApi
     /// A 200 answer on one line: <c>dryRun|new/identical/differing/manual/written|samples|power change</c>, the samples as
     /// <c>type start resolution stored-&gt;file source</c> joined with a semicolon, the change as <c>from-&gt;to</c> or <c>null</c>.
     /// </summary>
-    // characterization: backend/docs/features/consumption.md:130 (a sample's startUtc is ISO 8601 with +00:00; a stored value keeps the column's scale, so 2.000)
+    // characterization: backend/docs/features/consumption-api.md:85 (a sample's startUtc is ISO 8601 with +00:00; a stored value keeps the column's scale, so 2.000)
     public static async Task<string> SummaryAsync(HttpResponseMessage response)
     {
         Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
@@ -52,7 +52,7 @@ internal static class ImportApi
     }
 
     /// <summary>The object's readings as <c>P+ 2026-01-01T00:15Z 15 1.500 imported measured</c> joined with a semicolon, ordered by type then start.</summary>
-    // characterization: backend/docs/features/consumption.md:42 (kWh is numeric(12,3), so it is read back as 1.500)
+    // characterization: backend/docs/features/consumption.md:49 (kWh is numeric(12,3), so it is read back as 1.500)
     public static Task<string> RowsAsync(AccountsApiFixture fixture, Guid objectId) =>
         fixture.ScalarAsync($"""
             SELECT coalesce(string_agg(

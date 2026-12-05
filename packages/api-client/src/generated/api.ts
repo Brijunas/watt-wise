@@ -108,6 +108,67 @@ const injectedRtkApi = api.injectEndpoints({
         body: queryArg.importReadingsRequest,
       }),
     }),
+    listConsumptionReadings: build.query<
+      ListConsumptionReadingsApiResponse,
+      ListConsumptionReadingsApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/consumption-objects/${queryArg.id}/readings`,
+        params: {
+          energyType: queryArg.energyType,
+          from: queryArg['from'],
+          to: queryArg.to,
+          cursor: queryArg.cursor,
+        },
+      }),
+    }),
+    addConsumptionReading: build.mutation<
+      AddConsumptionReadingApiResponse,
+      AddConsumptionReadingApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/consumption-objects/${queryArg.id}/readings`,
+        method: 'POST',
+        body: queryArg.addReadingRequest,
+      }),
+    }),
+    editConsumptionReading: build.mutation<
+      EditConsumptionReadingApiResponse,
+      EditConsumptionReadingApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/consumption-objects/${queryArg.id}/readings`,
+        method: 'PUT',
+        body: queryArg.editReadingRequest,
+      }),
+    }),
+    deleteConsumptionReading: build.mutation<
+      DeleteConsumptionReadingApiResponse,
+      DeleteConsumptionReadingApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/consumption-objects/${queryArg.id}/readings`,
+        method: 'DELETE',
+        params: {
+          energyType: queryArg.energyType,
+          startUtc: queryArg.startUtc,
+        },
+      }),
+    }),
+    deleteConsumptionReadingRange: build.mutation<
+      DeleteConsumptionReadingRangeApiResponse,
+      DeleteConsumptionReadingRangeApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/consumption-objects/${queryArg.id}/readings/range`,
+        method: 'DELETE',
+        params: {
+          energyType: queryArg.energyType,
+          from: queryArg['from'],
+          to: queryArg.to,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 })
@@ -175,6 +236,39 @@ export type ImportConsumptionReadingsApiResponse = /** status 200 OK */ ImportRe
 export type ImportConsumptionReadingsApiArg = {
   id: string
   importReadingsRequest: ImportReadingsRequest
+}
+export type ListConsumptionReadingsApiResponse = /** status 200 OK */ ReadingsPageResponse
+export type ListConsumptionReadingsApiArg = {
+  id: string
+  energyType: 'P+' | 'P-'
+  from: string
+  to: string
+  cursor?: string
+}
+export type AddConsumptionReadingApiResponse =
+  /** status 200 OK */ AddReadingResponse | /** status 201 Created */ AddReadingResponse
+export type AddConsumptionReadingApiArg = {
+  id: string
+  addReadingRequest: AddReadingRequest
+}
+export type EditConsumptionReadingApiResponse = /** status 200 OK */ ReadingResponse
+export type EditConsumptionReadingApiArg = {
+  id: string
+  editReadingRequest: EditReadingRequest
+}
+export type DeleteConsumptionReadingApiResponse = unknown
+export type DeleteConsumptionReadingApiArg = {
+  id: string
+  energyType: 'P+' | 'P-'
+  startUtc: string
+}
+export type DeleteConsumptionReadingRangeApiResponse =
+  /** status 200 OK */ DeleteReadingRangeResponse
+export type DeleteConsumptionReadingRangeApiArg = {
+  id: string
+  energyType: 'P+' | 'P-'
+  from: string
+  to: string
 }
 export type AboutResponse = {
   name: string
@@ -293,6 +387,41 @@ export type ImportReadingsRequest = {
   dryRun: boolean
   permittedPowerKw?: number | null
 }
+export type ReadingQuality = 'measured' | 'estimated'
+export type ReadingResponse = {
+  startUtc: string
+  resolutionMinutes: number
+  kwh: number
+  source: ReadingSource
+  quality: ReadingQuality
+}
+export type ReadingsPageResponse = {
+  readings: ReadingResponse[]
+  nextCursor: string | null
+  totalReadings: number
+  firstStartUtc: string | null
+  lastStartUtc: string | null
+}
+export type ManualReadingOutcome = 'added' | 'replaced' | 'unchanged'
+export type AddReadingResponse = {
+  outcome: ManualReadingOutcome
+  reading: (null | null) | ReadingResponse
+}
+export type AddReadingRequest = {
+  energyType: EnergyType
+  startUtc: string
+  resolutionMinutes: number
+  kwh: number
+  conflictPolicy: ConflictPolicy
+}
+export type EditReadingRequest = {
+  energyType: EnergyType
+  startUtc: string
+  kwh: number
+}
+export type DeleteReadingRangeResponse = {
+  deletedReadings: number
+}
 export const {
   useGetAboutQuery,
   useGetMeQuery,
@@ -313,4 +442,9 @@ export const {
   useUpdateConsumptionObjectMutation,
   useDeleteConsumptionObjectMutation,
   useImportConsumptionReadingsMutation,
+  useListConsumptionReadingsQuery,
+  useAddConsumptionReadingMutation,
+  useEditConsumptionReadingMutation,
+  useDeleteConsumptionReadingMutation,
+  useDeleteConsumptionReadingRangeMutation,
 } = injectedRtkApi

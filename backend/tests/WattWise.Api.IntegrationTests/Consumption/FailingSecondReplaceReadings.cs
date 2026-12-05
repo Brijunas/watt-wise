@@ -12,6 +12,16 @@ internal sealed class FailingSecondReplaceReadings(IReadingRepository inner, int
         Guid objectId, EnergyType energyType, Instant fromUtc, Instant toUtc, CancellationToken cancellationToken) =>
         inner.GetOverlappingAsync(objectId, energyType, fromUtc, toUtc, cancellationToken);
 
+    public Task<Reading?> UpdateKwhAsync(
+        Guid objectId, EnergyType energyType, Instant startUtc, decimal kwh, CancellationToken cancellationToken) =>
+        inner.UpdateKwhAsync(objectId, energyType, startUtc, kwh, cancellationToken);
+
+    public Task<bool> DeleteAsync(Guid objectId, EnergyType energyType, Instant startUtc, CancellationToken cancellationToken) =>
+        inner.DeleteAsync(objectId, energyType, startUtc, cancellationToken);
+
+    public Task<int> DeleteRangeAsync(Guid objectId, EnergyType energyType, Instant fromUtc, Instant toUtc, CancellationToken cancellationToken) =>
+        inner.DeleteRangeAsync(objectId, energyType, fromUtc, toUtc, cancellationToken);
+
     public async Task ReplaceAsync(
         Guid objectId, EnergyType energyType, IReadOnlyCollection<Instant> deleteStarts, IReadOnlyCollection<Reading> inserts, CancellationToken cancellationToken)
     {

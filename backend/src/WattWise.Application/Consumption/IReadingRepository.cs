@@ -24,4 +24,21 @@ public interface IReadingRepository
     /// </summary>
     Task ReplaceAsync(
         Guid objectId, EnergyType energyType, IReadOnlyCollection<Instant> deleteStarts, IReadOnlyCollection<Reading> inserts, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Sets the kWh of the reading that starts exactly at <paramref name="startUtc"/> and makes it <c>manual</c> and <c>measured</c>,
+    /// keeping its resolution, on the open transaction. Returns the reading as it is now, or <c>null</c> when none starts there.
+    /// The caller holds the object's lock.
+    /// </summary>
+    Task<Reading?> UpdateKwhAsync(
+        Guid objectId, EnergyType energyType, Instant startUtc, decimal kwh, CancellationToken cancellationToken);
+
+    /// <summary>Deletes the reading that starts exactly at <paramref name="startUtc"/>; <c>false</c> when none does. The caller holds the object's lock.</summary>
+    Task<bool> DeleteAsync(Guid objectId, EnergyType energyType, Instant startUtc, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deletes the readings of the energy type that start from <paramref name="fromUtc"/> up to, not including, <paramref name="toUtc"/>,
+    /// and returns how many. The caller holds the object's lock.
+    /// </summary>
+    Task<int> DeleteRangeAsync(Guid objectId, EnergyType energyType, Instant fromUtc, Instant toUtc, CancellationToken cancellationToken);
 }

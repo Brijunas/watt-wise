@@ -6,7 +6,7 @@ using WattWise.Api.IntegrationTests.Accounts;
 namespace WattWise.Api.IntegrationTests.Consumption;
 
 /// <summary>
-/// Each refused body leaves the object as it was. Which strict setting refuses each body is pinned in <c>ImportJsonOptionsTests</c> (Api.Tests);
+/// Each refused body leaves the object as it was. Which strict setting refuses each body is pinned in <c>ReadingJsonOptionsTests</c> (Api.Tests);
 /// here the endpoint's answer is checked: 400 and its code, and that nothing was stored.
 /// </summary>
 public class ConsumptionImportRejectionTests(AccountsApiFixture fixture) : IClassFixture<AccountsApiFixture>

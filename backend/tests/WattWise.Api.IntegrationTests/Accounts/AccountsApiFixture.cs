@@ -108,6 +108,21 @@ public sealed class AccountsApiFixture(PostgresContainerFixture postgres) : IAsy
         return client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
+    /// <summary>Sends a request with a text body exactly as written (<c>PUT</c>, say) and the given content type; the path is sent as written, query string included.</summary>
+    public Task<HttpResponseMessage> SendTextAsync(HttpMethod method, string path, string? bearer, string body, string contentType = "application/json")
+    {
+        HttpClient client = factory!.CreateClient();
+        StringContent content = new(body, System.Text.Encoding.UTF8);
+        content.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse(contentType);
+        HttpRequestMessage request = new(method, path) { Content = content };
+        if (bearer is not null)
+        {
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", bearer);
+        }
+
+        return client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
     /// <summary>Runs a statement as the <c>api</c> role, such as a row the Api itself never writes (a manual reading).</summary>
     public async Task ExecuteAsync(FormattableString sql)
     {

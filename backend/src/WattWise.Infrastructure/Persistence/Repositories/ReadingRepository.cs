@@ -49,6 +49,41 @@ internal sealed class ReadingRepository(AppDbContext context) : IReadingReposito
         }
     }
 
+    public async Task<Reading?> UpdateKwhAsync(
+        Guid objectId, EnergyType energyType, Instant startUtc, decimal kwh, CancellationToken cancellationToken)
+    {
+        int updated = await context.Set<Reading>()
+            .Where(reading => reading.ObjectId == objectId && reading.EnergyType == energyType && reading.StartUtc == startUtc)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(reading => reading.Kwh, kwh)
+                    .SetProperty(reading => reading.Source, ReadingSource.Manual)
+                    .SetProperty(reading => reading.Quality, ReadingQuality.Measured),
+                cancellationToken);
+        if (updated == 0)
+        {
+            return null;
+        }
+
+        return await context.Set<Reading>().AsNoTracking()
+            .SingleAsync(reading => reading.ObjectId == objectId && reading.EnergyType == energyType && reading.StartUtc == startUtc, cancellationToken);
+    }
+
+    public async Task<bool> DeleteAsync(Guid objectId, EnergyType energyType, Instant startUtc, CancellationToken cancellationToken)
+    {
+        int deleted = await context.Set<Reading>()
+            .Where(reading => reading.ObjectId == objectId && reading.EnergyType == energyType && reading.StartUtc == startUtc)
+            .ExecuteDeleteAsync(cancellationToken);
+        return deleted > 0;
+    }
+
+    public async Task<int> DeleteRangeAsync(Guid objectId, EnergyType energyType, Instant fromUtc, Instant toUtc, CancellationToken cancellationToken)
+    {
+        return await context.Set<Reading>()
+            .Where(reading => reading.ObjectId == objectId && reading.EnergyType == energyType && reading.StartUtc >= fromUtc && reading.StartUtc < toUtc)
+            .ExecuteDeleteAsync(cancellationToken);
+    }
+
     private async Task CopyAsync(IReadOnlyCollection<Reading> inserts, CancellationToken cancellationToken)
     {
         IEntityType type = context.Model.FindEntityType(typeof(Reading))!;

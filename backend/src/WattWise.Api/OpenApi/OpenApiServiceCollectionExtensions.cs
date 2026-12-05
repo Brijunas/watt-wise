@@ -12,6 +12,16 @@ public static class OpenApiServiceCollectionExtensions
 {
     private const string BearerScheme = "Bearer";
 
+    /// <summary>The operations of the readings endpoints, whose query values are bound as text and described here.</summary>
+    private static readonly HashSet<string> ReadingOperationNames =
+    [
+        "ListConsumptionReadings",
+        "AddConsumptionReading",
+        "EditConsumptionReading",
+        "DeleteConsumptionReading",
+        "DeleteConsumptionReadingRange",
+    ];
+
     /// <summary>Registers the "v1" OpenAPI document, served at /openapi/v1.json.</summary>
     public static IServiceCollection AddApiOpenApi(this IServiceCollection services)
     {
@@ -49,6 +59,18 @@ public static class OpenApiServiceCollectionExtensions
                 {
                     SetStringEnum(schema, ConflictPolicyJsonConverter.Overwrite, ConflictPolicyJsonConverter.FillMissing);
                 }
+                else if (context.JsonTypeInfo.Type == typeof(ReadingQuality))
+                {
+                    SetStringEnum(schema, ReadingQualityJsonConverter.Measured, ReadingQualityJsonConverter.Estimated);
+                }
+                else if (context.JsonTypeInfo.Type == typeof(ManualReadingOutcome))
+                {
+                    SetStringEnum(
+                        schema,
+                        ManualReadingOutcomeJsonConverter.Added,
+                        ManualReadingOutcomeJsonConverter.Replaced,
+                        ManualReadingOutcomeJsonConverter.Unchanged);
+                }
 
                 return Task.CompletedTask;
             });
@@ -63,6 +85,31 @@ public static class OpenApiServiceCollectionExtensions
                     {
                         [new OpenApiSecuritySchemeReference(BearerScheme, context.Document)] = [],
                     });
+                }
+
+                // The readings' query values are bound as text (the validators report a bad one), so say what they are: the energy
+                // type is one of the two codes, and the range and the key are required.
+                string? endpointName = metadata.OfType<IEndpointNameMetadata>().FirstOrDefault()?.EndpointName;
+                foreach (OpenApiParameter parameter in endpointName is not null && ReadingOperationNames.Contains(endpointName)
+                    ? operation.Parameters?.OfType<OpenApiParameter>() ?? []
+                    : [])
+                {
+                    if (parameter.In != ParameterLocation.Query)
+                    {
+                        continue;
+                    }
+
+                    if (parameter.Name == "energyType")
+                    {
+                        OpenApiSchema schema = new();
+                        SetStringEnum(schema, EnergyTypeCodes.PPlus, EnergyTypeCodes.PMinus);
+                        parameter.Schema = schema;
+                    }
+
+                    if (parameter.Name is "energyType" or "from" or "to" or "startUtc")
+                    {
+                        parameter.Required = true;
+                    }
                 }
 
                 return Task.CompletedTask;

@@ -1,6 +1,6 @@
 # Consumption
 
-A consumption object is a place whose electricity use the user tracks (a home, a summer house), and its readings are the energy taken from or returned to the grid in each 15-minute or hourly slot. The readings come from an import of the Mano ESO export or from the user's own edits. This doc is the one place for everything consumption: the model, the endpoints, the conflict rules and the ESO export format with the parser's rules. What the product promises is in [product.md](../../../docs/product.md#consumption-data), the security rules in [security.md](../../../docs/security.md#consumption-import) and the whole-system data decisions in [technical.md](../../../docs/technical.md#data). The stories S7.2 to S7.4 build the backend, S7.6 and S7.7 the browser side ([epics.md](../../../docs/epics.md)).
+A consumption object is a place whose electricity use the user tracks (a home, a summer house), and its readings are the energy taken from or returned to the grid in each 15-minute or hourly slot. The readings come from an import of the Mano ESO export or from the user's own edits. This doc holds the model, the conflict rules and the ESO export format with the parser's rules; the endpoints are in [consumption-api.md](consumption-api.md). What the product promises is in [product.md](../../../docs/product.md#consumption-data), the security rules in [security.md](../../../docs/security.md#consumption-import) and the whole-system data decisions in [technical.md](../../../docs/technical.md#data). The stories S7.2 to S7.4 build the backend, S7.6 and S7.7 the browser side ([epics.md](../../../docs/epics.md)).
 
 ## Vocabulary
 
@@ -16,11 +16,11 @@ A consumption object is a place whose electricity use the user tracks (a home, a
 | permitted power                                           | the object's `Leistinoji galia, kW`: the power its grid connection allows, optional                              | "contracted power", "capacity"               |
 | import                                                    | one request that writes the series of one file to one object                                                     | "upload" (the file never leaves the browser) |
 | dry run                                                   | an import with `dryRun` set: it counts and writes nothing                                                        | "preview", "simulation"                      |
-| conflict policy                                           | what an import does with a stored reading that differs from the file: `overwrite` or `fillMissing`               | "merge mode"                                 |
+| conflict policy                                           | what an import or a manual add does with a stored reading that differs: `overwrite` or `fillMissing`             | "merge mode"                                 |
 
 ## Where the code lives
 
-The feature's word is `Consumption` in every project ([architecture.md](../architecture.md#folders)): a `Consumption/` folder in Domain, Application, Infrastructure and Api, and the same in the test projects. S7.4 adds its types to this list. The browser side lives in the frontend's `consumption` feature ([structure.md](../../../frontend/docs/structure.md#features)); S7.6 decides where the parser sits.
+The feature's word is `Consumption` in every project ([architecture.md](../architecture.md#folders)): a `Consumption/` folder in Domain, Application, Infrastructure and Api, and the same in the test projects. The browser side lives in the frontend's `consumption` feature ([structure.md](../../../frontend/docs/structure.md#features)); S7.6 decides where the parser sits.
 
 S7.2's types:
 
@@ -34,7 +34,14 @@ S7.3's types:
 - **Domain:** `Reading` (`Create`), the enums `EnergyType` (with `EnergyTypeCodes` for `P+` and `P-`), `ReadingSource`, `ReadingQuality` and `ConflictPolicy`, `ImportSeries` (`SlotStart`, the one place an index becomes a UTC instant), `ImportBounds`, and the pure `ReadingImportPlanner` that returns an `ImportPlan` with its `ImportSample`s; `ConsumptionObject.SetPermittedPower`.
 - **Application:** `ImportReadingsCommand` with `ImportReadingsCommandHandler`, `ImportReadingsCommandValidator` and `ImportSeriesValidator`, `ImportSummary`, `PermittedPowerChange`, the port `IReadingRepository` and `IConsumptionObjectRepository.GetForUpdateAsync`.
 - **Infrastructure:** `ReadingConfiguration`, `ReadingColumnText` (the text of the enum columns, shared by EF and the bulk insert), `ReadingRepository` (a parameterized delete and a binary `COPY` on the transaction's connection) and the `FOR UPDATE` read of `ConsumptionObjectRepository`.
-- **Api:** the import endpoint in `ConsumptionEndpointModule`, `ImportReadingsRequest`, `ImportSeriesRequest`, `ImportReadingsResponse`, `ImportSampleResponse`, `PermittedPowerChangeResponse`, the `Json/` folder (`ImportJsonOptions`, the converters of the energy type, the conflict policy, the source, UTC times and the capped arrays) and a schema transformer in `OpenApi/` that gives those enums their values.
+- **Api:** the import endpoint in `ConsumptionEndpointModule`, `ImportReadingsRequest`, `ImportSeriesRequest`, `ImportReadingsResponse`, `ImportSampleResponse`, `PermittedPowerChangeResponse`, the `Json/` folder (`ReadingJsonOptions`, the converters of the energy type, the conflict policy, the source, UTC times and the capped arrays) and a schema transformer in `OpenApi/` that gives those enums their values.
+
+S7.4's types:
+
+- **Domain:** the pure `ManualReadingPlanner` (`PlanAdd`) with its `ManualReadingPlan` and `ManualReadingOutcome`, and `ReadingRange` (Vilnius days to a UTC span, the zone's one constant).
+- **Application:** `ListReadingsQuery`, `AddReadingCommand`, `EditReadingCommand`, `DeleteReadingCommand` and `DeleteReadingRangeCommand`, each with a handler and a validator, the results `ReadingSummary`, `ReadingsPage`, `ReadingExtent` and `AddedReading`, `ConsumptionErrors.ReadingNotFound`, and the new members of `IReadingRepository` (`UpdateKwhAsync`, `DeleteAsync`, `DeleteRangeAsync`) and `IConsumptionQueries` (`GetReadingsPageAsync`, `CountReadingsAsync`, `GetReadingExtentAsync`). `ReadingQueryText` parses the query values for validators and handlers alike.
+- **Infrastructure:** the new members in `ReadingRepository` (`ExecuteUpdate` and `ExecuteDelete`) and `ConsumptionQueries` (a keyset page over the primary key).
+- **Api:** the readings endpoints in `ConsumptionEndpointModule`, `AddReadingRequest`, `EditReadingRequest`, `ReadingResponse`, `ReadingsPageResponse`, `AddReadingResponse` and `DeleteReadingRangeResponse`, `ReadingBody` (the strict body reader), the `ReadingQualityJsonConverter` and `ManualReadingOutcomeJsonConverter`; `ImportJsonOptions` became `ReadingJsonOptions`, which the import, add and edit bodies share.
 
 ## Model
 
@@ -42,93 +49,18 @@ S7.3's types:
 - **`Reading`**: object id, energy type, UTC start (`timestamptz`), duration (15 or 60 minutes), kWh (`numeric(12,3)`), source and quality. The key is object, energy type and UTC start, and readings of one object and energy type never overlap: an hour is never stored at two resolutions.
 - **The table `app.readings`:** columns `object_id`, `energy_type` (text `P+` or `P-`), `start_utc`, `duration_minutes` (`smallint`), `kwh`, `source` (`imported` or `manual`) and `quality` (`measured` or `estimated`), primary key (`object_id`, `energy_type`, `start_utc`). Its foreign key to `consumption_objects` cascades on delete, so deleting an object or the account deletes its readings. Check constraints: the duration is 15 or 60, the start is a whole multiple of the duration since the epoch, kWh is at least 0, and the energy type, source and quality are among their stored values.
 - **No overlap is kept in code.** An hour and its quarters have different keys, so the key can't stop them overlapping, and an exclusion constraint would need the `btree_gist` extension (a privilege and bootstrap change). Instead every write of readings runs in a transaction that first locks the object's row (`SELECT … FOR UPDATE`), and plans against the readings read after the lock. Two imports of one object run one after the other, and an update or delete of the object waits for the import.
-- Readings are stored at the resolution they arrive in, never summed or split. Time is UTC in storage; Europe/Vilnius days exist only at the edges (range dates in S7.4, the ESO file's offsets).
+- Readings are stored at the resolution they arrive in, never summed or split. Time is UTC in storage; Europe/Vilnius days exist only at the edges (range dates of the readings endpoints, the ESO file's offsets).
 - Both tables are in the regenerated `Initial` migration ([architecture.md](../architecture.md#persistence)).
 
 ## Bounds and names
 
 - kWh is at least 0 with at most 3 decimals (by value) and at most 999999999.999, the bound of `numeric(12,3)`.
 - One import spans at most 37 months. A start is aligned to its resolution (a quarter hour or an hour).
+- A range of the readings endpoints is at most 37 months of Vilnius days, with days from year 1 to 9000 and a manual reading's start from year 1 up to the end of year 9000 in Vilnius (`ReadingRange.IsValidStart`, so every stored reading is listable and no value leaves NodaTime's, `DateTimeOffset`'s or PostgreSQL's range); a list page holds at most 1000 readings.
 - The name is trimmed, 1 to 60 characters, and unique per account ignoring case. The 60 counts UTF-16 code units (C#'s string length, the same as a JavaScript string's `length`, so the frontend's `maxLength` agrees); PostgreSQL's `varchar(60)` counts code points, so a valid name always fits. Uniqueness is on the **normalized name**: the trimmed name in NFKC form, lowercased invariantly, computed in .NET (`ConsumptionObject.NormalizeName`) so it doesn't depend on the database's locale. The column has no length limit, because NFKC can lengthen a name. A create or rename onto a taken name answers `Consumption.NameTaken`; a race between two requests is caught by the unique index and answers the same. A rename that only changes the case of the object's own name succeeds.
 - Permitted power is greater than 0 with at most 3 decimals (by value: `1.500` is fine), or empty (`null`). It is stored as an unbounded `numeric`, so a large value is valid and never a 500.
 - `permittedPowerKw` is read with strict number handling: a quoted number (`"5"`) is a 400, and the OpenAPI schema says `number`, not `number | string`. This is an attribute on the request properties, not a change to the Api's JSON settings. The same attribute on the response record changes nothing on output; it is there only so the OpenAPI schema says `number`.
 - Validation messages never repeat the submitted value ([security.md](../../../docs/security.md)).
-
-## Endpoints
-
-All under `/api/v1` and signed-in only. This lists paths and verbs; S7.2 filled in the objects and S7.3 the import below, S7.4 adds the rest under `Consumption.*` ([error-handling.md](../error-handling.md#the-contract-clients-see)).
-
-| Path                                 | Verbs                          | What                                                                            |
-| ------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------- |
-| `/consumption-objects`               | `GET`, `POST`                  | List the account's objects; create one (name, optional permitted power)         |
-| `/consumption-objects/{id}`          | `PUT`, `DELETE`                | Rename and set the permitted power; delete the object with its readings         |
-| `/consumption-objects/{id}/imports`  | `POST`                         | Import series, with `dryRun` and a conflict policy                              |
-| `/consumption-objects/{id}/readings` | `GET`, `POST`, `PUT`, `DELETE` | List a range of one energy type; add one; edit one's kWh; delete one or a range |
-
-- A validation failure is a 400 ProblemDetails, an anonymous request is 401, and an unknown object or reading, or another account's, is 404, the same answer as for sessions ([accounts.md](accounts.md#sessions-and-devices)).
-- **Codes:** `Consumption.ObjectNotFound` (404, unknown and another account's alike) and `Consumption.NameTaken` (409).
-- **Objects** (S7.2). Bodies are `{name, permittedPowerKw}` (`permittedPowerKw` a number or `null`); the response is `{id, name, permittedPowerKw}`.
-
-| Call                               | Success                                                                                                                                                            | Errors             |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
-| `GET /consumption-objects`         | 200, an array in creation order, to the millisecond (by id, a version 7 GUID with no counter, so objects created in the same millisecond may list in either order) | 401                |
-| `POST /consumption-objects`        | 201 with the object and no `Location` (there is no `GET` by id)                                                                                                    | 400, 401, 409      |
-| `PUT /consumption-objects/{id}`    | 200 with the object; a full replace, `null` clears the permitted power                                                                                             | 400, 401, 404, 409 |
-| `DELETE /consumption-objects/{id}` | 204; deletes the object and its readings (the foreign key's cascade)                                                                                               | 401, 404           |
-
-- Deleting an account deletes its objects through the foreign key's cascade.
-  **Import** (S7.3), `POST /consumption-objects/{id}/imports`. The handler reads the body itself under the strict JSON settings of [security.md](../../../docs/security.md#consumption-import); a body those reject (or `null`) is a 400 `General.BadRequest` with a fixed detail, a non-JSON content type is a 415, and a rule below that the validator checks is a 400 `Validation.Failed` with one message per field (`series[0].values`), never one per element and never repeating a value.
-
-```json
-{
-  "series": [
-    {
-      "energyType": "P+",
-      "resolutionMinutes": 15,
-      "startUtc": "2026-01-01T22:00:00Z",
-      "values": [0.123, null],
-      "estimated": [0]
-    }
-  ],
-  "permittedPowerKw": 7.5,
-  "conflictPolicy": "overwrite",
-  "dryRun": true
-}
-```
-
-- **Required:** every member except `permittedPowerKw` (a number; `null` or missing leaves the object's power alone).
-- **`series`:** one or two, with distinct `energyType` (`"P+"` or `"P-"`). `resolutionMinutes` is 15 or 60.
-- **`startUtc`:** written in UTC (`Z` or `+00:00`) and aligned to the resolution. It is the first slot's start; slot `i` starts at `startUtc + i × resolution`, the only time conversion the server makes. The Vilnius-to-UTC conversion, DST days included, is the browser's.
-- **`values`:** at least one, not all `null`, each at least 0, at most 3 decimals and at most 999999999.999. A `null` is a slot with no reading. The span (`values.length × resolution`) ends within 37 calendar months of `startUtc`, counted in UTC.
-- **`estimated`:** strictly ascending indexes into `values`, each of a slot that is not `null`; those readings get the quality `estimated`, the others `measured`.
-- **`conflictPolicy`:** `"overwrite"` or `"fillMissing"`.
-- **Response** (200, dry run and commit alike):
-
-```json
-{
-  "dryRun": true,
-  "newReadings": 0,
-  "identicalReadings": 0,
-  "differingReadings": 0,
-  "differingManualReadings": 0,
-  "writtenReadings": 0,
-  "samples": [
-    {
-      "energyType": "P+",
-      "startUtc": "…",
-      "resolutionMinutes": 15,
-      "storedKwh": 1.5,
-      "fileKwh": 2,
-      "storedSource": "manual"
-    }
-  ],
-  "permittedPowerChange": { "fromKw": null, "toKw": 7.5 }
-}
-```
-
-- **Counts** are in file readings: the slots of `values` that are not `null`. `writtenReadings` is what was written; in a dry run, what the commit would write under the chosen policy. `permittedPowerChange` is `null` when the power stays.
-- **Formats:** a sample's `startUtc` is ISO 8601 with `+00:00`, and every kWh comes back as a JSON number; a stored value keeps the column's scale (`2.000`, which a JSON reader sees as `2`).
-- **Errors:** 400, 401, 404 (`Consumption.ObjectNotFound`, unknown and another account's alike) and 415.
 
 ## Conflict rules
 
@@ -137,6 +69,7 @@ All under `/api/v1` and signed-in only. This lists paths and verbs; S7.2 filled 
 - **Differing readings** follow the policy. `overwrite` replaces the stored value and is the UI's default; `fillMissing` keeps stored readings and writes only the slots with none. An overwritten reading takes the file's source (`imported`) and quality.
 - **Finer always wins** when an hour and its quarters carry the same energy; the rules for mixed resolutions are below.
 - **Permitted power** is filled when the object has none and updated when the file's value differs, under either policy (the policy is about readings). The summary reports the change, and the user can edit the power at any time.
+- A manual add follows its own rule, not the planner's: see Readings in [consumption-api.md](consumption-api.md#readings).
 
 How the planner counts ([`ReadingImportPlanner`](#where-the-code-lives), per series):
 
