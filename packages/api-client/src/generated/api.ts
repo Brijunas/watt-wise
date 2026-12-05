@@ -98,6 +98,16 @@ const injectedRtkApi = api.injectEndpoints({
         method: 'DELETE',
       }),
     }),
+    importConsumptionReadings: build.mutation<
+      ImportConsumptionReadingsApiResponse,
+      ImportConsumptionReadingsApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/consumption-objects/${queryArg.id}/imports`,
+        method: 'POST',
+        body: queryArg.importReadingsRequest,
+      }),
+    }),
   }),
   overrideExisting: false,
 })
@@ -160,6 +170,11 @@ export type UpdateConsumptionObjectApiArg = {
 export type DeleteConsumptionObjectApiResponse = unknown
 export type DeleteConsumptionObjectApiArg = {
   id: string
+}
+export type ImportConsumptionReadingsApiResponse = /** status 200 OK */ ImportReadingsResponse
+export type ImportConsumptionReadingsApiArg = {
+  id: string
+  importReadingsRequest: ImportReadingsRequest
 }
 export type AboutResponse = {
   name: string
@@ -240,6 +255,44 @@ export type UpdateConsumptionObjectRequest = {
   name: string | null
   permittedPowerKw: number | null
 }
+export type EnergyType = 'P+' | 'P-'
+export type ReadingSource = 'imported' | 'manual'
+export type ImportSampleResponse = {
+  energyType: EnergyType
+  startUtc: string
+  resolutionMinutes: number
+  storedKwh: number
+  fileKwh: number
+  storedSource: ReadingSource
+}
+export type PermittedPowerChangeResponse = {
+  fromKw: number | null
+  toKw: number
+}
+export type ImportReadingsResponse = {
+  dryRun: boolean
+  newReadings: number
+  identicalReadings: number
+  differingReadings: number
+  differingManualReadings: number
+  writtenReadings: number
+  samples: ImportSampleResponse[]
+  permittedPowerChange: (null | null) | PermittedPowerChangeResponse
+}
+export type ImportSeriesRequest = {
+  energyType: EnergyType
+  resolutionMinutes: number
+  startUtc: string
+  values: (number | null)[]
+  estimated: number[]
+}
+export type ConflictPolicy = 'overwrite' | 'fillMissing'
+export type ImportReadingsRequest = {
+  series: ImportSeriesRequest[]
+  conflictPolicy: ConflictPolicy
+  dryRun: boolean
+  permittedPowerKw?: number | null
+}
 export const {
   useGetAboutQuery,
   useGetMeQuery,
@@ -259,4 +312,5 @@ export const {
   useCreateConsumptionObjectMutation,
   useUpdateConsumptionObjectMutation,
   useDeleteConsumptionObjectMutation,
+  useImportConsumptionReadingsMutation,
 } = injectedRtkApi

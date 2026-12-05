@@ -956,6 +956,99 @@
           }
         ]
       }
+    },
+    "/api/v1/consumption-objects/{id}/imports": {
+      "post": {
+        "tags": [
+          "Consumption"
+        ],
+        "operationId": "ImportConsumptionReadings",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportReadingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReadingsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1009,6 +1102,13 @@
           }
         }
       },
+      "ConflictPolicy": {
+        "enum": [
+          "overwrite",
+          "fillMissing"
+        ],
+        "type": "string"
+      },
       "ConsumptionObjectResponse": {
         "required": [
           "id",
@@ -1048,6 +1148,13 @@
             "nullable": true
           }
         }
+      },
+      "EnergyType": {
+        "enum": [
+          "P+",
+          "P-"
+        ],
+        "type": "string"
       },
       "ForgotPasswordRequest": {
         "required": [
@@ -1110,6 +1217,163 @@
           }
         }
       },
+      "ImportReadingsRequest": {
+        "required": [
+          "series",
+          "conflictPolicy",
+          "dryRun"
+        ],
+        "type": "object",
+        "properties": {
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportSeriesRequest"
+            }
+          },
+          "conflictPolicy": {
+            "$ref": "#/components/schemas/ConflictPolicy"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "permittedPowerKw": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        }
+      },
+      "ImportReadingsResponse": {
+        "required": [
+          "dryRun",
+          "newReadings",
+          "identicalReadings",
+          "differingReadings",
+          "differingManualReadings",
+          "writtenReadings",
+          "samples",
+          "permittedPowerChange"
+        ],
+        "type": "object",
+        "properties": {
+          "dryRun": {
+            "type": "boolean"
+          },
+          "newReadings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "identicalReadings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "differingReadings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "differingManualReadings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "writtenReadings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportSampleResponse"
+            }
+          },
+          "permittedPowerChange": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/PermittedPowerChangeResponse"
+              }
+            ]
+          }
+        }
+      },
+      "ImportSampleResponse": {
+        "required": [
+          "energyType",
+          "startUtc",
+          "resolutionMinutes",
+          "storedKwh",
+          "fileKwh",
+          "storedSource"
+        ],
+        "type": "object",
+        "properties": {
+          "energyType": {
+            "$ref": "#/components/schemas/EnergyType"
+          },
+          "startUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolutionMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "storedKwh": {
+            "type": "number",
+            "format": "double"
+          },
+          "fileKwh": {
+            "type": "number",
+            "format": "double"
+          },
+          "storedSource": {
+            "$ref": "#/components/schemas/ReadingSource"
+          }
+        }
+      },
+      "ImportSeriesRequest": {
+        "required": [
+          "energyType",
+          "resolutionMinutes",
+          "startUtc",
+          "values",
+          "estimated"
+        ],
+        "type": "object",
+        "properties": {
+          "energyType": {
+            "$ref": "#/components/schemas/EnergyType"
+          },
+          "resolutionMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double",
+              "nullable": true
+            }
+          },
+          "estimated": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
       "Me": {
         "required": [
           "email",
@@ -1136,6 +1400,24 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "PermittedPowerChangeResponse": {
+        "required": [
+          "fromKw",
+          "toKw"
+        ],
+        "type": "object",
+        "properties": {
+          "fromKw": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "toKw": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -1178,6 +1460,13 @@
             "nullable": true
           }
         }
+      },
+      "ReadingSource": {
+        "enum": [
+          "imported",
+          "manual"
+        ],
+        "type": "string"
       },
       "RegisterRequest": {
         "required": [

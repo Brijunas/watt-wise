@@ -1,5 +1,10 @@
+using System.Text.Json.Nodes;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
+
+using WattWise.Api.Json;
+using WattWise.Domain.Consumption;
 
 namespace WattWise.Api.OpenApi;
 
@@ -29,6 +34,24 @@ public static class OpenApiServiceCollectionExtensions
                 };
                 return Task.CompletedTask;
             });
+            options.AddSchemaTransformer((schema, context, _) =>
+            {
+                // The enums have their own JSON converters (exact strings), which the schema generator can't see.
+                if (context.JsonTypeInfo.Type == typeof(EnergyType))
+                {
+                    SetStringEnum(schema, EnergyTypeCodes.PPlus, EnergyTypeCodes.PMinus);
+                }
+                else if (context.JsonTypeInfo.Type == typeof(ReadingSource))
+                {
+                    SetStringEnum(schema, ReadingSourceJsonConverter.Imported, ReadingSourceJsonConverter.Manual);
+                }
+                else if (context.JsonTypeInfo.Type == typeof(ConflictPolicy))
+                {
+                    SetStringEnum(schema, ConflictPolicyJsonConverter.Overwrite, ConflictPolicyJsonConverter.FillMissing);
+                }
+
+                return Task.CompletedTask;
+            });
             options.AddOperationTransformer((operation, context, _) =>
             {
                 // Mark the operations that need a signed-in caller; the operations that opt out with AllowAnonymous() stay unmarked.
@@ -46,5 +69,11 @@ public static class OpenApiServiceCollectionExtensions
             });
         });
         return services;
+    }
+
+    private static void SetStringEnum(OpenApiSchema schema, params string[] values)
+    {
+        schema.Type = JsonSchemaType.String;
+        schema.Enum = [.. values.Select(value => (JsonNode)JsonValue.Create(value))];
     }
 }

@@ -7,7 +7,7 @@ using NodaTime;
 namespace WattWise.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261204221336_Initial : Migration
+public partial class _20261205013101_Initial : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -218,6 +218,37 @@ public partial class _20261204221336_Initial : Migration
                     column: x => x.role_id,
                     principalSchema: "app",
                     principalTable: "roles",
+                    principalColumn: "id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "readings",
+            schema: "app",
+            columns: table => new
+            {
+                object_id = table.Column<Guid>(type: "uuid", nullable: false),
+                energy_type = table.Column<string>(type: "character varying(2)", maxLength: 2, nullable: false),
+                start_utc = table.Column<Instant>(type: "timestamp with time zone", nullable: false),
+                duration_minutes = table.Column<short>(type: "smallint", nullable: false),
+                kwh = table.Column<decimal>(type: "numeric(12,3)", nullable: false),
+                source = table.Column<string>(type: "text", nullable: false),
+                quality = table.Column<string>(type: "text", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("pk_readings", x => new { x.object_id, x.energy_type, x.start_utc });
+                table.CheckConstraint("ck_readings_duration", "duration_minutes IN (15, 60)");
+                table.CheckConstraint("ck_readings_energy_type", "energy_type IN ('P+', 'P-')");
+                table.CheckConstraint("ck_readings_kwh", "kwh >= 0");
+                table.CheckConstraint("ck_readings_quality", "quality IN ('measured', 'estimated')");
+                table.CheckConstraint("ck_readings_source", "source IN ('imported', 'manual')");
+                table.CheckConstraint("ck_readings_start_aligned", "mod(extract(epoch from start_utc), duration_minutes * 60) = 0");
+                table.ForeignKey(
+                    name: "fk_readings_consumption_objects_object_id",
+                    column: x => x.object_id,
+                    principalSchema: "app",
+                    principalTable: "consumption_objects",
                     principalColumn: "id",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -439,10 +470,6 @@ public partial class _20261204221336_Initial : Migration
             schema: "app");
 
         migrationBuilder.DropTable(
-            name: "consumption_objects",
-            schema: "app");
-
-        migrationBuilder.DropTable(
             name: "email_link_tokens",
             schema: "app");
 
@@ -459,6 +486,10 @@ public partial class _20261204221336_Initial : Migration
             schema: "app");
 
         migrationBuilder.DropTable(
+            name: "readings",
+            schema: "app");
+
+        migrationBuilder.DropTable(
             name: "refresh_tokens",
             schema: "app");
 
@@ -468,6 +499,10 @@ public partial class _20261204221336_Initial : Migration
 
         migrationBuilder.DropTable(
             name: "identity_users",
+            schema: "app");
+
+        migrationBuilder.DropTable(
+            name: "consumption_objects",
             schema: "app");
 
         migrationBuilder.DropTable(

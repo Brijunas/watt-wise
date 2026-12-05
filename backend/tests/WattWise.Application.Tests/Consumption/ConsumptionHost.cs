@@ -3,6 +3,7 @@ using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 
 using WattWise.Application.Consumption;
+using WattWise.Application.Tests.Accounts;
 using WattWise.Application.Tests.Pipeline;
 using WattWise.Domain.Consumption;
 
@@ -15,16 +16,25 @@ internal sealed class ConsumptionHost : IDisposable
 
     public ConsumptionHost()
     {
-        Objects = new InMemoryConsumptionObjects();
-        UnitOfWork = new ScriptedConsumptionUnitOfWork(Objects);
+        Calls = [];
+        Objects = new InMemoryConsumptionObjects(Calls);
+        UnitOfWork = new ScriptedConsumptionUnitOfWork(Objects, Calls);
         Queries = new FakeConsumptionQueries();
+        Readings = new InMemoryReadings(Calls);
         _host = new PipelineHost(services =>
         {
             services.AddSingleton<IConsumptionObjectRepository>(Objects);
             services.AddSingleton<IUnitOfWork>(UnitOfWork);
             services.AddSingleton<IConsumptionQueries>(Queries);
+            services.AddSingleton<IReadingRepository>(Readings);
+            services.AddSingleton<ITransactionRunner>(new RecordingTransactionRunner(Calls));
         });
     }
+
+    /// <summary>Every port call in order: <c>Begin</c>, <c>Lock</c>, <c>Get</c>, <c>Read</c>, <c>Replace</c>, <c>Save</c>, <c>Commit</c> or <c>Rollback</c>.</summary>
+    public List<string> Calls { get; }
+
+    public InMemoryReadings Readings { get; }
 
     public InMemoryConsumptionObjects Objects { get; }
 

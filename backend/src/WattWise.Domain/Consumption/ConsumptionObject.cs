@@ -59,6 +59,14 @@ public sealed class ConsumptionObject
         PermittedPowerKw = permittedPowerKw;
     }
 
+    /// <summary>Sets the permitted power, as an import with the file's value does.</summary>
+    public void SetPermittedPower(decimal permittedPowerKw)
+    {
+        CheckPermittedPower(permittedPowerKw);
+
+        PermittedPowerKw = permittedPowerKw;
+    }
+
     /// <summary>
     /// The form a name is compared in: trimmed, NFKC-normalized, lowercase. Computed here, so it doesn't depend on the
     /// database's locale. Text that isn't valid Unicode (a lone surrogate) skips the normalization.

@@ -199,4 +199,26 @@ public class ConsumptionObjectTests
     {
         Assert.Throws<ArgumentNullException>(() => ConsumptionObject.NormalizeName(null!));
     }
+
+    [Fact]
+    public void SetPermittedPower_replaces_the_power_and_keeps_the_name()
+    {
+        ConsumptionObject consumptionObject = ConsumptionObject.Create(AccountId, "Home", 5m);
+
+        consumptionObject.SetPermittedPower(7.5m);
+
+        Assert.Equal($"{AccountId}|Home|home|7.5", Describe(consumptionObject));
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-1")]
+    [InlineData("0.0001")]
+    public void SetPermittedPower_rejects_a_power_that_is_not_positive_or_has_4_decimals(string power)
+    {
+        ConsumptionObject consumptionObject = ConsumptionObject.Create(AccountId, "Home", 5m);
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => consumptionObject.SetPermittedPower(decimal.Parse(power, System.Globalization.CultureInfo.InvariantCulture)));
+    }
 }
