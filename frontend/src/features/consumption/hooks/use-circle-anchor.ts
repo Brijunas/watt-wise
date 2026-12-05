@@ -4,14 +4,18 @@ import type { CSSProperties, RefObject } from 'react'
 const sideMargin = 16
 const verticalMargin = 32
 
-/** The dialog container's padding and zoom origin that centre the dialog's paper on the circle. */
+/**
+ * Where the dialog's paper goes to sit on the circle: horizontal padding on the container, a
+ * vertical shift on the paper, and the zoom's origin.
+ */
 export interface CircleAnchor {
   style: CSSProperties
+  paperTransform: string
   origin: string
 }
 
-// Padding on the container shifts the centred paper: the free box [a, b] has its centre on `c`
-// and stays `margin` from both viewport edges, so a tall paper is clamped and scrolls inside.
+// Horizontal padding shifts the centred paper: the free box [a, b] has its centre on `c` and
+// stays `margin` from both viewport edges.
 const clampedPadding = (centre: number, size: number, margin: number): [number, number] => {
   const before = Math.max(margin, 2 * centre - size + margin)
   const after = Math.max(margin, size - 2 * centre + margin)
@@ -30,15 +34,18 @@ const measure = (element: HTMLElement | null): CircleAnchor | null => {
   const x = rect.left + rect.width / 2
   const y = rect.top + rect.height / 2
   const [left, right] = clampedPadding(x, window.innerWidth, sideMargin)
-  const [top, bottom] = clampedPadding(y, window.innerHeight, verticalMargin)
+  // Vertically the paper keeps the whole viewport height less the margins, so it can be as tall as
+  // it needs. Its centre sits on the circle's centre, clamped so the paper stays inside the
+  // margins: the shift from the viewport's centre is clamped with the paper's own height (50%).
+  const half = window.innerHeight / 2
+  const margin = `${String(verticalMargin)}px`
+  // Whole pixels, so the paper's text doesn't blur on a half pixel.
+  const halfPx = `${String(Math.round(half))}px`
+  const offsetPx = `${String(Math.round(y - half))}px`
+  const shift = `clamp(calc(${margin} + 50% - ${halfPx}), ${offsetPx}, calc(${halfPx} - ${margin} - 50%))`
   return {
-    style: {
-      boxSizing: 'border-box',
-      paddingLeft: left,
-      paddingRight: right,
-      paddingTop: top,
-      paddingBottom: bottom,
-    },
+    style: { boxSizing: 'border-box', paddingLeft: left, paddingRight: right },
+    paperTransform: `translateY(${shift})`,
     origin: `${String(x)}px ${String(y)}px`,
   }
 }
@@ -60,6 +67,7 @@ const useCircleAnchor = (
       // A resize that moves nothing leaves the dialog's props alone.
       setAnchor((previous) =>
         previous?.origin === next?.origin &&
+        previous?.paperTransform === next?.paperTransform &&
         JSON.stringify(previous?.style) === JSON.stringify(next?.style)
           ? previous
           : next,

@@ -4,12 +4,6 @@ import FormLabel from '@mui/material/FormLabel'
 import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
 import Stack from '@mui/material/Stack'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import { useId, useState } from 'react'
 import type { RefObject } from 'react'
@@ -17,7 +11,8 @@ import { useTranslation } from 'react-i18next'
 import type { ConflictPolicy, ImportReadingsResponse } from '@wattwise/api-client'
 import usePowerChangeText from '../hooks/use-power-change-text'
 import type { EsoSummary } from '../parser/types'
-import { formatVilniusDay, formatVilniusSampleTime } from '../utils/format-vilnius-time'
+import { formatVilniusDay } from '../utils/format-vilnius-time'
+import ConflictSamples from './conflict-samples'
 import ImportDialog from './import-dialog'
 
 export interface ConflictDialogProps {
@@ -87,40 +82,7 @@ const ConflictDialog = ({
         {result.permittedPowerChange !== null ? (
           <Typography>{powerChangeText(result.permittedPowerChange)}</Typography>
         ) : null}
-        {result.samples.length > 0 ? (
-          <TableContainer
-            role="region"
-            tabIndex={0}
-            aria-label={t('import.conflict.samplesCaption')}
-          >
-            <Table size="small">
-              <caption>{t('import.conflict.samplesCaption')}</caption>
-              <TableHead>
-                <TableRow>
-                  <TableCell>{t('import.conflict.energyType')}</TableCell>
-                  <TableCell>{t('import.conflict.time')}</TableCell>
-                  <TableCell align="right">{t('import.conflict.stored')}</TableCell>
-                  <TableCell align="right">{t('import.conflict.file')}</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {result.samples.map((sample) => (
-                  <TableRow key={`${sample.energyType}${sample.startUtc}`}>
-                    <TableCell>{sample.energyType}</TableCell>
-                    <TableCell>{formatVilniusSampleTime(sample.startUtc, language)}</TableCell>
-                    <TableCell align="right">
-                      {number.format(sample.storedKwh)}
-                      {sample.storedSource === 'manual'
-                        ? ` (${t('import.conflict.manualEdit')})`
-                        : ''}
-                    </TableCell>
-                    <TableCell align="right">{number.format(sample.fileKwh)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        ) : null}
+        {/* The choice comes before the examples, so it is in view however many there are. */}
         <FormControl>
           <FormLabel id={legendId}>{t('import.conflict.legend')}</FormLabel>
           <RadioGroup
@@ -142,6 +104,7 @@ const ConflictDialog = ({
             />
           </RadioGroup>
         </FormControl>
+        {result.samples.length > 0 ? <ConflictSamples samples={result.samples} /> : null}
       </Stack>
     </ImportDialog>
   )

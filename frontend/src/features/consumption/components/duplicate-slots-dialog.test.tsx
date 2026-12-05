@@ -11,6 +11,7 @@ const text = {
   en: {
     title: 'Some readings appear twice',
     group: 'Reading to use',
+    examples: 'Examples',
     earlier: 'The earlier row',
     later: 'The later row',
     continue: 'Continue',
@@ -21,6 +22,7 @@ const text = {
   lt: {
     title: 'Kai kurie rodmenys kartojasi',
     group: 'Naudotinas rodmuo',
+    examples: 'Pavyzdžiai',
     earlier: 'Ankstesnė eilutė',
     later: 'Vėlesnė eilutė',
     continue: 'Tęsti',
@@ -65,6 +67,17 @@ describe.each(['en', 'lt'] as const)('DuplicateSlotsDialog in %s', (language) =>
     const group = within(dialog).getByRole('radiogroup', { name: t.group })
 
     expect(within(group).getAllByRole('radio')).toHaveLength(2)
+  })
+
+  it('puts the choice before the examples', () => {
+    const dialog = renderDialog(duplicateQuestion)
+
+    const group = within(dialog).getByRole('radiogroup', { name: t.group })
+    const examples = within(dialog).getByRole('heading', { level: 3, name: t.examples })
+
+    expect(group.compareDocumentPosition(examples) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
   })
 
   it('says the count with the singular form for one slot', () => {

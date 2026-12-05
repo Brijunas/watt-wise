@@ -145,6 +145,8 @@
       "time": "Laikas (Vilnius)",
       "stored": "Išsaugota, kWh",
       "file": "Faile, kWh",
+      "sampleLine": "Išsaugota {{stored}} kWh, faile {{file}} kWh",
+      "sampleLineManual": "Išsaugota {{stored}} kWh (pakeista rankiniu būdu), faile {{file}} kWh",
       "manualEdit": "pakeista rankiniu būdu",
       "legend": "Besiskiriantiems rodmenims",
       "overwrite": "Perrašyti",

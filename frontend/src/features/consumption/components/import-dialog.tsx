@@ -51,7 +51,10 @@ const ImportDialog = ({
       slotProps={{
         container: anchor === null ? undefined : { style: anchor.style },
         transition: anchor === null ? undefined : { style: { transformOrigin: anchor.origin } },
-        paper: anchor === null ? undefined : { sx: { m: 0, width: '100%', maxHeight: '100%' } },
+        paper:
+          anchor === null
+            ? undefined
+            : { sx: { m: 0, width: '100%', transform: anchor.paperTransform } },
       }}
       onClose={(_event, reason) => {
         if (reason !== 'backdropClick') {

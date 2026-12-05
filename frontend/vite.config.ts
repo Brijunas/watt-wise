@@ -52,6 +52,8 @@ export default defineConfig({
   ],
   build: { rolldownOptions: { output: { codeSplitting: vendorChunks } } },
   resolve: { tsconfigPaths: true },
+  // fflate is first imported by the ESO parser's Worker; found late, Vite re-optimizes and reloads the page, dropping the chosen file.
+  optimizeDeps: { include: ['fflate'] },
   // The ESO parser's Web Worker imports fflate, so it needs ES modules (the default `iife` can't code-split).
   worker: { format: 'es' },
 })

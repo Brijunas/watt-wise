@@ -129,6 +129,8 @@
       "time": "Time (Vilnius)",
       "stored": "Stored, kWh",
       "file": "File, kWh",
+      "sampleLine": "Stored {{stored}} kWh, file {{file}} kWh",
+      "sampleLineManual": "Stored {{stored}} kWh (manual edit), file {{file}} kWh",
       "manualEdit": "manual edit",
       "legend": "For the differing readings",
       "overwrite": "Overwrite",

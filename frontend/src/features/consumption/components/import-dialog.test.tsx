@@ -45,9 +45,11 @@ describe.each(['en', 'lt'] as const)('ImportDialog in %s', (language) => {
 
     expect(container?.style.paddingLeft).toBe('16px')
     expect(container?.style.paddingRight).toBe('200px')
-    expect(container?.style.paddingTop).toBe('32px')
-    expect(container?.style.paddingBottom).toBe('360px')
+    expect(container?.style.paddingTop).toBe('')
+    expect(container?.style.paddingBottom).toBe('')
     expect(container?.style.transformOrigin).toBe('420px 220px')
+    // The exact string is pinned in use-circle-anchor.test.ts; jsdom rewrites the calc() terms.
+    expect(getComputedStyle(dialog).transform.startsWith('translateY(')).toBe(true)
     expect(getComputedStyle(dialog).margin).toBe('0px')
     expect(dialog.className).not.toContain('MuiDialog-paperFullScreen')
   })

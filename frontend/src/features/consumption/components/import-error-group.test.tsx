@@ -94,6 +94,31 @@ const kindTexts: Record<EsoErrorKind, { en: string; lt: string }> = {
 
 const kinds = Object.keys(kindTexts) as EsoErrorKind[]
 
+// Whether the kind is about the file as a whole (its text says it all) or about lines in it.
+const wholeFile: Record<EsoErrorKind, boolean> = {
+  empty: true,
+  tooLarge: true,
+  badZip: true,
+  zipNotOneCsv: true,
+  unreadableText: true,
+  dailyExport: true,
+  monthlyExport: true,
+  notEsoFile: true,
+  missingColumns: true,
+  duplicateColumns: true,
+  noReadings: true,
+  malformedRow: false,
+  badEnergyType: false,
+  badTimestamp: false,
+  wrongOffset: false,
+  misalignedTime: false,
+  badQuality: false,
+  badKwh: false,
+  badPermittedPower: false,
+  mixedResolution: false,
+  spanTooLong: false,
+}
+
 // "Found n times", by number: Lithuanian 1, 21 and 101 are "one"; 2 and 22 "few"; 10, 11, 12, 20 "other".
 const found = {
   en: {
@@ -130,26 +155,44 @@ describe.each(['en', 'lt'] as const)('ImportErrorGroup in %s', (language) => {
   it.each([1, 2, 10, 11, 12, 20, 21, 22, 101] as const)(
     'says how often with the plural form for %i',
     (count) => {
-      renderGroup({ kind: 'noReadings', count, lines: [] }, language)
+      renderGroup({ kind: 'malformedRow', count, lines: [] }, language)
 
       expect(screen.getByText(found[language][count])).toBeTruthy()
     },
   )
 
-  it('gives the lines and columns after the count', () => {
-    renderGroup({ kind: 'missingColumns', count: 1, lines: [1, 2], columns: ['A', 'B'] }, language)
+  it('gives the lines after the count for a line-based kind', () => {
+    renderGroup({ kind: 'malformedRow', count: 2, lines: [1, 2] }, language)
 
     expect(
       screen.getByText(
-        language === 'en'
-          ? 'Found 1 time. Lines: 1, 2 Columns: A, B'
-          : 'Rasta 1 kartą. Eilutės: 1, 2 Stulpeliai: A, B',
+        language === 'en' ? 'Found 2 times. Lines: 1, 2' : 'Rasta 2 kartus. Eilutės: 1, 2',
       ),
     ).toBeTruthy()
   })
 
-  it('shows no lines part when the group has no lines', () => {
-    renderGroup({ kind: 'noReadings', count: 1, lines: [] }, language)
+  it.each(kinds)('shows a count and lines only for a line-based kind: %s', (kind) => {
+    renderGroup({ kind, count: 3, lines: [1, 2] }, language)
+
+    const expected = wholeFile[kind] ? null : language === 'en' ? 'Found 3 times' : 'Rasta 3 kartus'
+    if (expected === null) {
+      expect(screen.queryByText(/Found|Rasta/)).toBeNull()
+      expect(screen.queryByText(/Lines|Eilutės/)).toBeNull()
+    } else {
+      expect(screen.getByText(new RegExp(`^${expected}\\.`))).toBeTruthy()
+      expect(screen.getByText(/Lines: 1, 2|Eilutės: 1, 2/)).toBeTruthy()
+    }
+  })
+
+  it('shows only the column names after the text of a column kind', () => {
+    renderGroup({ kind: 'missingColumns', count: 1, lines: [1, 2], columns: ['A', 'B'] }, language)
+
+    expect(screen.getByText(language === 'en' ? 'Columns: A, B' : 'Stulpeliai: A, B')).toBeTruthy()
+    expect(screen.queryByText(/Found|Rasta|Lines|Eilutės/)).toBeNull()
+  })
+
+  it('shows no lines part when a line-based group has no lines', () => {
+    renderGroup({ kind: 'malformedRow', count: 1, lines: [] }, language)
 
     expect(screen.queryByText(/Lines|Eilutės/)).toBeNull()
   })

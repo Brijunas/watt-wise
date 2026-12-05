@@ -11,6 +11,7 @@ export type {
   GetAboutApiResponse,
   ImportReadingsRequest,
   ImportReadingsResponse,
+  ImportSampleResponse,
   ImportSeriesRequest,
   Me,
   PermittedPowerChangeResponse,

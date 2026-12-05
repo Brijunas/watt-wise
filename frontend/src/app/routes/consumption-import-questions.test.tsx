@@ -296,12 +296,20 @@ describe.each(languages)('Import questions in %s', (language) => {
       ],
     }
 
-    const openConflict = async () => {
+    const lines: Record<Language, string[]> = {
+      en: ['Stored 0.4 kWh (manual edit), file 0.5 kWh', 'Stored 1.5 kWh, file 2.25 kWh'],
+      lt: [
+        'Išsaugota 0,4 kWh (pakeista rankiniu būdu), faile 0,5 kWh',
+        'Išsaugota 1,5 kWh, faile 2,25 kWh',
+      ],
+    }
+
+    const openConflict = async (width = 900) => {
       const user = userEvent.setup()
       installConsumptionApi()
       const api = installImportsApi(namas2Id, { dryRun: conflictDryRun })
       parse.mockResolvedValue(cleanParsed)
-      render()
+      render({ width })
       await pickFile(user, language)
       const dialog = await dialogNamed(t.conflictTitle)
       return { user, api, dialog }
@@ -322,6 +330,41 @@ describe.each(languages)('Import questions in %s', (language) => {
           .map((definition) => definition.textContent),
       ).toEqual(['2', '5', '4', '1'])
       expect(within(dialog).getByText(t.powerChange)).toBeTruthy()
+    })
+
+    it('shows the samples as a stacked list under 600 px, with the manual edit marked', async () => {
+      const { dialog } = await openConflict(360)
+
+      const list = within(dialog).getByRole('list', { name: t.samples })
+      expect(
+        within(list)
+          .getAllByRole('listitem')
+          // ICU puts a narrow no-break space before AM/PM; compare with plain spaces.
+          .map((item) => item.textContent.replace(/\s/g, ' ')),
+      ).toEqual(
+        [
+          `P+, ${language === 'en' ? 'Jan 1, 2025, 12:00 AM GMT+2' : '2025-01-01 00:00; GMT+2'}${lines[language][0] ?? ''}`,
+          `P+, ${language === 'en' ? 'Jan 1, 2025, 2:00 AM GMT+2' : '2025-01-01 02:00; GMT+2'}${lines[language][1] ?? ''}`,
+        ].map((text) => text.replace(/\s/g, ' ')),
+      )
+      expect(within(dialog).queryByRole('table')).toBeNull()
+    })
+
+    it('has no accessibility violations with the stacked samples at 360 px', async () => {
+      const { dialog } = await openConflict(360)
+
+      expect((await axe(dialog)).violations).toEqual([])
+    })
+
+    it('puts the policy choice before the samples', async () => {
+      const { dialog } = await openConflict()
+
+      const group = within(dialog).getByRole('radiogroup')
+      const region = within(dialog).getByRole('region', { name: t.samples })
+
+      expect(group.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      )
     })
 
     it('shows the samples in a focusable table with the manual edit marked', async () => {
@@ -425,17 +468,20 @@ describe.each(languages)('Import questions in %s', (language) => {
       ])
     })
 
-    it('shows no samples table when the dry run lists none', async () => {
+    it.each([360, 900])('shows no samples when the dry run lists none, at %i px', async (width) => {
       const user = userEvent.setup()
       installConsumptionApi()
       installImportsApi(namas2Id, { dryRun: { ...conflictDryRun, samples: [] } })
       parse.mockResolvedValue(cleanParsed)
-      render()
+      render({ width })
 
       await pickFile(user, language)
       const dialog = await dialogNamed(t.conflictTitle)
 
       expect(within(dialog).queryByRole('region', { name: t.samples })).toBeNull()
+      expect(within(dialog).queryByRole('table')).toBeNull()
+      expect(within(dialog).queryByRole('list', { name: t.samples })).toBeNull()
+      expect(within(dialog).queryByText(t.samples)).toBeNull()
     })
 
     it('shows no permitted power change when the dry run has none', async () => {

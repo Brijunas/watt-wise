@@ -48,25 +48,7 @@ const DuplicateSlotsDialog = ({
     >
       <Stack spacing={2}>
         <Typography>{t('import.duplicate.body', { count: question.count })}</Typography>
-        <div>
-          <Typography variant="h3" component="h3">
-            {t('import.duplicate.samples')}
-          </Typography>
-          <List dense disablePadding>
-            {question.samples.map((sample) => (
-              <ListItem key={`${sample.energyType}${sample.startUtc}`} disableGutters>
-                {t('import.duplicate.sample', {
-                  type: sample.energyType,
-                  time: formatVilniusSampleTime(sample.startUtc, i18n.resolvedLanguage),
-                  earlier: kwh.format(sample.earlier.kwh),
-                  earlierQuality: t(`import.quality.${sample.earlier.quality}`),
-                  later: kwh.format(sample.later.kwh),
-                  laterQuality: t(`import.quality.${sample.later.quality}`),
-                })}
-              </ListItem>
-            ))}
-          </List>
-        </div>
+        {/* The choice comes before the examples, so it is in view however many there are. */}
         <FormControl>
           <FormLabel id={legendId}>{t('import.duplicate.legend')}</FormLabel>
           <RadioGroup
@@ -88,6 +70,25 @@ const DuplicateSlotsDialog = ({
             />
           </RadioGroup>
         </FormControl>
+        <div>
+          <Typography variant="h3" component="h3">
+            {t('import.duplicate.samples')}
+          </Typography>
+          <List dense disablePadding>
+            {question.samples.map((sample) => (
+              <ListItem key={`${sample.energyType}${sample.startUtc}`} disableGutters>
+                {t('import.duplicate.sample', {
+                  type: sample.energyType,
+                  time: formatVilniusSampleTime(sample.startUtc, i18n.resolvedLanguage),
+                  earlier: kwh.format(sample.earlier.kwh),
+                  earlierQuality: t(`import.quality.${sample.earlier.quality}`),
+                  later: kwh.format(sample.later.kwh),
+                  laterQuality: t(`import.quality.${sample.later.quality}`),
+                })}
+              </ListItem>
+            ))}
+          </List>
+        </div>
       </Stack>
     </ImportDialog>
   )

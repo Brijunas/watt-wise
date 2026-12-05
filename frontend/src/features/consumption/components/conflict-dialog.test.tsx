@@ -113,6 +113,17 @@ describe.each(['en', 'lt'] as const)('ConflictDialog in %s', (language) => {
     ).toEqual(['overwrite', 'fillMissing'])
   })
 
+  it('puts the choice before the examples', () => {
+    const dialog = renderDialog(twoSeries, conflictDryRun)
+
+    const group = within(dialog).getByRole('radiogroup', { name: t.group })
+    const examples = within(dialog).getByRole('region', { name: t.samples })
+
+    expect(group.compareDocumentPosition(examples) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+  })
+
   it('shows kWh values with at most 3 decimals', () => {
     const dialog = renderDialog(twoSeries, decimals)
 

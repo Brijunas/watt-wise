@@ -45,10 +45,9 @@ const parserTexts = {
     rows: 'Rows:',
     row: 'P+, 2025-01-01 00:00',
     missing: 'Columns are missing.',
-    missingFound: 'Found 1 time. Lines: 1 Columns: Energijos tipas, Kiekis',
+    missingFound: 'Columns: Energijos tipas, Kiekis',
     daily: 'This is a daily export (Dieniniai), which has no hourly readings.',
     monthly: 'This is a monthly export (Suminiai), which has no hourly readings.',
-    foundOnce: 'Found 1 time.',
   },
   lt: {
     badKwh: 'Kai kuriose eilutėse kWh reikšmės perskaityti nepavyksta.',
@@ -56,10 +55,9 @@ const parserTexts = {
     rows: 'Eilutės:',
     row: 'P+, 2025-01-01 00:00',
     missing: 'Trūksta stulpelių.',
-    missingFound: 'Rasta 1 kartą. Eilutės: 1 Stulpeliai: Energijos tipas, Kiekis',
+    missingFound: 'Stulpeliai: Energijos tipas, Kiekis',
     daily: 'Tai paros eksportas (Dieniniai), kuriame nėra valandinių rodmenų.',
     monthly: 'Tai mėnesio eksportas (Suminiai), kuriame nėra valandinių rodmenų.',
-    foundOnce: 'Rasta 1 kartą.',
   },
 } as const
 
@@ -145,7 +143,8 @@ describe.each(languages)('Import failures in %s', (language) => {
       await errorHeading(t.fileErrorTitle)
 
       expect(screen.getByText(p[key])).toBeTruthy()
-      expect(screen.getByText(p.foundOnce)).toBeTruthy()
+      expect(screen.queryByText(/Found|Rasta/)).toBeNull()
+      expect(screen.queryByText(/Lines|Eilutės/)).toBeNull()
       expect(screen.getByText(t.exportHint)).toBeTruthy()
     })
 
