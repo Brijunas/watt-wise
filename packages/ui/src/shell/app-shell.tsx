@@ -13,7 +13,6 @@ import ListItemText, { listItemTextClasses } from '@mui/material/ListItemText'
 import Paper from '@mui/material/Paper'
 import { svgIconClasses } from '@mui/material/SvgIcon'
 import { styled, useTheme, useThemeProps } from '@mui/material/styles'
-import type { Theme } from '@mui/material/styles'
 import Toolbar from '@mui/material/Toolbar'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useRef, useState } from 'react'
@@ -148,35 +147,38 @@ const AppShellControls = styled('div', { name, slot: 'controls' })<{ ownerState:
 )
 
 // The rail and the drawer are permanent drawers whose paper starts under the app bar.
-const sideNavigation = (theme: Theme, width: string) => ({
+const sideNavigation = (width: string, gutter: string) => ({
   width,
   flexShrink: 0,
   '& .MuiDrawer-paper': {
     width,
     boxSizing: 'border-box' as const,
     paddingTop: shellInset('top'),
-    paddingInline: theme.spacing(1),
+    paddingInline: gutter,
   },
 })
 
 const AppShellDrawer = styled(Drawer, { name, slot: 'drawer' })<{ ownerState: OwnerState }>(
-  ({ theme }) => sideNavigation(theme, theme.spacing(32)),
+  ({ theme }) => sideNavigation(theme.spacing(32), theme.spacing(1)),
 )
 
-// Icon over label, 88px wide.
+// Icon over label, 88px wide. The rail's gutters are 4px and its items have no inline padding, so
+// a label has 80px: the longest label at the caption size ("Consumption", "Suvartojimas") is 76px
+// and fits. A label that still doesn't fit (larger text) hyphenates in the page's language and
+// breaks inside the word only as a last resort, so it never leaves the rail.
 const AppShellRail = styled(Drawer, { name, slot: 'rail' })<{ ownerState: OwnerState }>(
   ({ theme }) => ({
-    ...sideNavigation(theme, theme.spacing(11)),
+    ...sideNavigation(theme.spacing(11), theme.spacing(0.5)),
     [`& .${listItemButtonClasses.root}`]: {
       flexDirection: 'column',
       gap: theme.spacing(0.5),
       paddingBlock: theme.spacing(1.5),
-      paddingInline: theme.spacing(0.5),
+      paddingInline: 0,
       textAlign: 'center',
     },
     [`& .${listItemIconClasses.root}`]: { minWidth: 0 },
     [`& .${listItemTextClasses.root}`]: { flex: 'none', margin: 0 },
-    [`& .${listItemTextClasses.primary}`]: { overflowWrap: 'anywhere' },
+    [`& .${listItemTextClasses.primary}`]: { hyphens: 'auto', overflowWrap: 'break-word' },
   }),
 )
 

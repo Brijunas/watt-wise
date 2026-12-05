@@ -10,6 +10,7 @@ import { cardTheme } from './card-theme'
 import { checkboxTheme } from './checkbox-theme'
 import { chipTheme } from './chip-theme'
 import { cssBaselineTheme } from './css-baseline-theme'
+import { dialogTheme } from './dialog-theme'
 import { drawerTheme } from './drawer-theme'
 import { formGroupTheme } from './form-group-theme'
 import { listItemButtonTheme } from './list-item-button-theme'
@@ -36,6 +37,7 @@ export const brandedComponents: ThemeOptions['components'] = {
   ...checkboxTheme,
   ...chipTheme,
   ...cssBaselineTheme,
+  ...dialogTheme,
   ...drawerTheme,
   ...formGroupTheme,
   ...listItemButtonTheme,

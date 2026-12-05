@@ -365,6 +365,16 @@ describe('AppShell responsive CSS', () => {
     expect(paperRule(slot(name))).toContain('padding-top:var(--ww-shell-inset-top);')
   })
 
+  it('gives the rail paper 4px side gutters', () => {
+    renderShell({ width: 900 })
+    expect(paperRule(slot('rail'))).toContain('padding-inline:calc(0.5 * var(--mui-spacing));')
+  })
+
+  it('gives the drawer paper 8px side gutters', () => {
+    renderShell({ width: 1366 })
+    expect(paperRule(slot('drawer'))).toContain('padding-inline:var(--mui-spacing);')
+  })
+
   it('gives the main a 16px gutter by default', () => {
     renderShell({ width: 360 })
     expect(cssFor(screen.getByRole('main'))).toContain(
@@ -573,11 +583,17 @@ describe('AppShell responsive CSS', () => {
       expect(text).toContain('margin:0;')
     })
 
-    it('wrap a long label anywhere', () => {
+    it('hyphenate a long label and break it inside a word only as a last resort', () => {
       renderShell({ width: 900 })
-      expect(nestedRule(slot('rail'), '.MuiListItemText-primary')).toContain(
-        'overflow-wrap:anywhere;',
-      )
+      const rule = nestedRule(slot('rail'), '.MuiListItemText-primary')
+      expect(rule).toContain('hyphens:auto;')
+      expect(rule).toContain('overflow-wrap:break-word;')
+      expect(rule).not.toContain('overflow-wrap:anywhere;')
+    })
+
+    it('have no inline padding, so a label has the rail width less the two 4px gutters', () => {
+      renderShell({ width: 900 })
+      expect(nestedRule(slot('rail'), '.MuiListItemButton-root')).toContain('padding-inline:0;')
     })
 
     it('use the caption size for the label at 900px', () => {
