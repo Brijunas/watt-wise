@@ -6,6 +6,8 @@ The values are generated, not copied from a real export. The identity fields are
 
 Every file starts with a UTF-8 BOM, uses `;` as the delimiter, LF line endings and a final newline.
 
+The bad-file corpus (one file per known failure or fix) is in `corpus/`, with its expected results in `corpus.ts`; see [testing.md](../../../../../docs/testing.md#parser-corpus).
+
 | File                                                 | Covers                                                                                                                                                                                                         |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `valandiniai-hourly-dst.csv`                         | Hourly P+ and P- for 2025-03-29..30 and 2025-10-25..26. 23 rows on the spring day (`02:00+02:00`, then `04:00+03:00`), 24 on the autumn day with no row for the first 03:00 and a doubled `03:00+02:00` value. |

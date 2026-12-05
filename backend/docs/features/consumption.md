@@ -20,7 +20,7 @@ A consumption object is a place whose electricity use the user tracks (a home, a
 
 ## Where the code lives
 
-The feature's word is `Consumption` in every project ([architecture.md](../architecture.md#folders)): a `Consumption/` folder in Domain, Application, Infrastructure and Api, and the same in the test projects. The browser side lives in the frontend's `consumption` feature ([structure.md](../../../frontend/docs/structure.md#features)); S7.6 decides where the parser sits.
+The feature's word is `Consumption` in every project ([architecture.md](../architecture.md#folders)): a `Consumption/` folder in Domain, Application, Infrastructure and Api, and the same in the test projects. The browser side lives in the frontend's `consumption` feature ([structure.md](../../../frontend/docs/structure.md#features)); the parser is in its `parser/` folder ([below](#parser-s76)).
 
 S7.2's types:
 
@@ -82,7 +82,7 @@ How the planner counts ([`ReadingImportPlanner`](#where-the-code-lives), per ser
 
 ## ESO export format and parser rules
 
-Nothing public documents the Mano ESO export; this section records what the owner's real exports showed. The raw exports never enter git; the anonymised fixtures are in `frontend/src/features/consumption/fixtures/eso/` (S7.6 may move them).
+Nothing public documents the Mano ESO export; this section records what the owner's real exports showed. The raw exports never enter git; the anonymised fixtures are in `frontend/src/features/consumption/fixtures/eso/`, with the bad-file corpus in its `corpus/` folder.
 
 **Kinds.** Only `Valandiniai` (hourly or 15-minute) is accepted. The parser tells the kinds apart by their header and rejects the other two with guidance to export "Valandiniai" in Mano ESO:
 
@@ -110,6 +110,21 @@ Nothing public documents the Mano ESO export; this section records what the owne
 
 **Allow-list.** Only these survive the browser: `Data, valanda`; `Energijos tipas` (`P+` and `P-` kept); `Suvartojimas`; `Kiekis, kWh`; and `Leistinoji galia, kW`, which goes to the object. Everything else is removed and listed in the removal notice: `Vartotojo kodas`, `Objekto nr.`, `Asmens / įmonės kodas` (a national personal code), the name, `Objekto pavadinimas`, `Objekto tipas`, `Objekto adresas`, `Viso skaitiklių`, `Skaitiklio nr.`, the `Q+` and `Q-` rows (reactive energy) and the file name.
 
-**Fixes and failures.** Lossless fixes (an encoding fallback, a BOM, line endings) are silent and listed in the summary. A file with any row the parser can't safely interpret fails as a whole, grouped by kind ([epics.md](../../../docs/epics.md)).
+**Fixes and failures.** Lossless fixes (an encoding fallback, a BOM, line endings) are silent and listed in the summary. A file with any row the parser can't safely interpret fails as a whole, grouped by kind. Duplicates follow two rules: an exact duplicate row (same energy type, start, kWh and quality) is a silent fix, and slots whose rows differ are one question with the answers "later" (the default), "earlier" or Cancel.
 
-**Open until S7.6.** The Web Worker question and the ZIP library; S7.6 records the library here.
+### Parser (S7.6)
+
+`parseEsoFile(bytes, answers?)` in `frontend/src/features/consumption/parser/` is pure, synchronous and never throws; it takes no file name, because the name is always removed. The page runs it in a Vite module Web Worker (`parse-eso-file-in-worker.ts`), so a large file doesn't freeze the page. It reads a `.csv` or a ZIP with **fflate** (`unzipSync`): the ZIP is found by its magic bytes, must hold exactly one `.csv` entry, and nothing over 128 MiB (input or unpacked) is read.
+
+The result is one of three. `parsed` holds the import body (`series` and `permittedPowerKw`) and a summary. `questions` holds the questions of a file with no error, and the caller parses again with the answer. `failed` holds every error group, with its kind, count, the first 5 line numbers and, for columns, the fixed column names; errors win over questions, and the series checks run only when no row has an error. Results carry no cell value outside the allow-list.
+
+- **Error kinds.** `empty`, `tooLarge`, `badZip`, `zipNotOneCsv`, `unreadableText` (no decoder for the encoding, or any other failure the parser didn't foresee: one `try` around the whole parse keeps "never throws" true), `dailyExport`, `monthlyExport` (both with the guidance to export "Valandiniai"), `notEsoFile`, `missingColumns`, `duplicateColumns`, `malformedRow` (wrong field count or a broken quote), `badEnergyType`, `badTimestamp`, `wrongOffset`, `misalignedTime`, `badQuality`, `badKwh`, `badPermittedPower`, `mixedResolution`, `spanTooLong` and `noReadings`.
+- **Fixes.** `encoding` (windows-1257 when the bytes aren't UTF-8, or UTF-16 by its mark), `byteOrderMark` (missing or repeated), `lineEndings` (CR or CRLF), `blankLines` (with a count) and `duplicateRows` (with a count).
+- **Header.** Columns are matched by trimmed name, in any order. The four required columns are `Data, valanda`, `Energijos tipas`, `Suvartojimas` and `Kiekis, kWh`; `Leistinoji galia, kW` is optional. A repeated name is `duplicateColumns`; a repeated name outside the known ESO columns (two empty names from a trailing `;`) counts, but its name isn't listed in `columns`.
+- **Rows.** `Data, valanda` is `YYYY-MM-DDTHH:mm(:ss)?±HH:MM` with a year from 1 to 9000, and its offset must be Europe/Vilnius's at that instant (`Intl`, never local-time `Date` getters); ESO's October merged row `03:00+02:00` passes. Seconds are 0 and minutes a multiple of 15, and so is the UTC start (`misalignedTime` otherwise; before 1920 the zone's offset isn't a multiple of 15 minutes). `Suvartojimas` is `Faktinis` or `Prognozuotas`. kWh matches `^\d{1,9}(\.\d{1,3})?$` and is kept as integer thousandths, so a comma decimal, an empty value or any sign is `badKwh`; a negative value fails until a real export shows negatives. The `badKwh` group also carries `rows`, the first 5 failing rows as `{ energyType, localTime }` (the file's `Energijos tipas` and `Data, valanda` text, only for rows whose type and timestamp are themselves valid), so the user can find them. `Q+` and `Q-` rows are counted and dropped.
+- **Resolution.** A series is 15 minutes if any start is off the hour, otherwise 60. A 15-minute series is mixed (`mixedResolution`, the whole file fails) when two consecutive rows are both on the hour and exactly 60 minutes apart: an hour row with no quarters after it. A gap of whole hours (DST, a missing hour) is at least 75 minutes, so it isn't mixed. A 15-minute file missing exactly the `:15`, `:30` and `:45` of one hour is a known false positive.
+- **Span.** The last start plus the resolution is at most 37 calendar months after the first start, counted in UTC with the end of the month clamped like NodaTime's `PlusMonths`, else `spanTooLong`. That also keeps a series at or under 108,576 slots.
+- **Output.** `values` runs from the first row to the last with `null` in each gap; `estimated` holds the indexes of the `Prognozuotas` rows; each value is the thousandths divided by 1000.
+- **Permitted power** is the value of the row with the latest start that has one; `0` or empty means none. The summary says whether the rows disagreed (`permittedPowerVaried`).
+
+The corpus is in `fixtures/eso/corpus/`, one file per known failure or fix, with a manifest `fixtures/eso/corpus.ts` of the expected result of each file; adding a file and its entry adds a test ([testing.md](../../../frontend/docs/testing.md#parser-corpus)).

@@ -39,6 +39,14 @@ How `frontend/`, `admin/` and the `@wattwise/*` packages are tested and where th
 
 fast-check covers a pure rule that must hold for all inputs: zod schemas against the backend's limits, formatters, plural selection, parsing. When a run fails, keep the failing seed as a plain regression example next to the property.
 
+## Parser corpus
+
+The ESO parser's tests ([consumption.md](../../backend/docs/features/consumption.md#parser-s76)) start with `// @vitest-environment node`: fflate under jsdom sees `Uint8Array`s of another realm, and the corpus files are read with `node:fs`. They run under `TZ=UTC` and `TZ=Europe/Vilnius` alike.
+
+- **Layout.** `src/features/consumption/fixtures/eso/corpus/` holds one file per known failure or fix; the manifest `fixtures/eso/corpus.ts` is plain data, an array of `{ file, expect }` with the status, error, question or fix kinds and, for a parsed file, the series count, resolutions and reading counts. It imports types only and nothing Vite-specific, so a Playwright suite can import it too.
+- **Adding a case.** Put the file in `corpus/` and its entry in `corpus.ts`; `corpus.test.ts` gives each entry a named test, so nothing else changes.
+- **Binary files.** The ZIPs and the windows-1257, UTF-16 and CRLF files keep their exact bytes: `.gitattributes` marks `corpus/**` as `-text`, so git never converts their line endings.
+
 ## Accessibility tests
 
 Rules and tools are in [accessibility.md](accessibility.md). Each new page, and each `@wattwise/ui` component in every state that changes its markup, gets a `vitest-axe` test. `toHaveNoViolations` is registered once in the root `vitest.setup.js` (through `vitest.base.js`); each workspace holds its typings in `src/vitest-axe.d.ts`. jsdom can't check contrast.

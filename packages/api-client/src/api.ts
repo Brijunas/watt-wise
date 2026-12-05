@@ -6,7 +6,10 @@ import { generatedApi } from './generated/api'
 export type {
   AboutResponse,
   ConsumptionObjectResponse,
+  EnergyType,
   GetAboutApiResponse,
+  ImportReadingsRequest,
+  ImportSeriesRequest,
   Me,
   SessionResponse,
   SignedInResponse,

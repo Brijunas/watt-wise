@@ -16,3 +16,6 @@
 *.pdf binary
 *.zip binary
 *.gz binary
+
+# The ESO corpus keeps its exact bytes (CRLF, windows-1257, UTF-16): no line-ending conversion.
+frontend/src/features/consumption/fixtures/eso/corpus/** -text
