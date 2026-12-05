@@ -36,9 +36,144 @@
     "cancel": "Cancel",
     "confirm": "Delete"
   },
+  "imported_one": "Imported {{count}} reading.",
+  "imported_other": "Imported {{count}} readings.",
+  "importedNone": "No new readings: everything in the file is already stored.",
+  "importedKept": "No readings were saved: your stored readings were kept.",
   "import": {
     "title": "Import readings",
-    "soon": "The import arrives soon.",
-    "back": "Back to “{{name}}”"
+    "choose": "Choose file",
+    "fileInput": "ESO export file (.csv or .zip)",
+    "dropHere": "Drop a file here",
+    "dropHint": "Use an ESO export from Mano ESO: a .csv or a .zip file.",
+    "dropOne": "Drop one file.",
+    "progress": {
+      "name": "Import progress",
+      "idle": "Not started",
+      "done": "Import complete",
+      "stepOf": "{{step}} of {{total}}",
+      "stopped": "Stopped"
+    },
+    "steps": {
+      "read": "Reading the file",
+      "check": "Checking the data",
+      "compare": "Comparing with stored readings",
+      "save": "Saving"
+    },
+    "announce": {
+      "step": "Step {{step}} of {{total}}: {{label}}",
+      "doneKept": "Import complete: no readings saved, your stored readings were kept",
+      "doneNone": "Import complete: no new readings, everything in the file is already stored",
+      "done_one": "Import complete: {{count}} reading saved",
+      "done_other": "Import complete: {{count}} readings saved"
+    },
+    "quality": {
+      "measured": "measured",
+      "estimated": "estimated"
+    },
+    "summary": {
+      "title": "What the file holds",
+      "series_one": "{{type}}: {{from}} to {{to}}, {{count}} reading",
+      "series_other": "{{type}}: {{from}} to {{to}}, {{count}} readings",
+      "resolution": "every {{minutes}} min",
+      "missing_one": "{{count}} missing slot",
+      "missing_other": "{{count}} missing slots",
+      "estimated_one": "{{count}} estimated reading",
+      "estimated_other": "{{count}} estimated readings",
+      "powerVaried": "The permitted power changes in the file; the latest value is used.",
+      "powerChange": "Permitted power changes from {{from}} to {{to}}.",
+      "powerSet": "Permitted power is set to {{to}}.",
+      "powerChanged": "Permitted power changed from {{from}} to {{to}}.",
+      "powerWasSet": "Permitted power was set to {{to}}.",
+      "fixes": "Fixed automatically"
+    },
+    "fixes": {
+      "encoding": "Converted the text from {{from}}.",
+      "byteOrderMark": "Corrected the file's byte order mark.",
+      "lineEndings": "Normalised the line endings.",
+      "blankLines_one": "Skipped {{count}} blank line.",
+      "blankLines_other": "Skipped {{count}} blank lines.",
+      "duplicateRows_one": "Merged {{count}} identical duplicate row.",
+      "duplicateRows_other": "Merged {{count}} identical duplicate rows."
+    },
+    "removal": {
+      "title": "Some of the file stays out of the import",
+      "intro": "The file holds data Watt-Wise does not keep. It is read in your browser and none of it is sent.",
+      "columns": "Columns left out: {{columns}}",
+      "reactive": "Reactive energy rows left out: Q+ {{plus}}, Q- {{minus}}",
+      "fileName": "The file's name is not kept either.",
+      "continue": "Continue",
+      "cancel": "Cancel"
+    },
+    "duplicate": {
+      "title": "Some readings appear twice",
+      "body_one": "{{count}} time slot has two different readings in the file. Which one should be used?",
+      "body_other": "{{count}} time slots have two different readings in the file. Which one should be used?",
+      "samples": "Examples",
+      "sample": "{{type}}, {{time}}: earlier row {{earlier}} kWh ({{earlierQuality}}), later row {{later}} kWh ({{laterQuality}})",
+      "legend": "Reading to use",
+      "later": "The later row",
+      "earlier": "The earlier row",
+      "continue": "Continue",
+      "cancel": "Cancel"
+    },
+    "conflict": {
+      "title": "Some stored readings differ from the file",
+      "range": "The file covers {{from}} to {{to}}.",
+      "newReadings": "New readings",
+      "identicalReadings": "Identical readings",
+      "differingReadings": "Differing readings",
+      "differingManualReadings": "Of those, edited by hand",
+      "samplesCaption": "Examples of differing readings",
+      "energyType": "Energy type",
+      "time": "Time (Vilnius)",
+      "stored": "Stored, kWh",
+      "file": "File, kWh",
+      "sampleLine": "Stored {{stored}} kWh, file {{file}} kWh",
+      "sampleLineManual": "Stored {{stored}} kWh (manual edit), file {{file}} kWh",
+      "manualEdit": "manual edit",
+      "legend": "For the differing readings",
+      "overwrite": "Overwrite",
+      "fillMissing": "Keep stored, fill missing",
+      "import": "Import",
+      "cancel": "Cancel"
+    },
+    "error": {
+      "fileTitle": "The file could not be imported",
+      "failedTitle": "The import stopped",
+      "found_one": "Found {{count}} time.",
+      "found_other": "Found {{count}} times.",
+      "lines": "Lines: {{lines}}",
+      "columns": "Columns: {{columns}}",
+      "rows": "Rows:",
+      "row": "{{type}}, {{time}}",
+      "exportHint": "Export “Valandiniai” (hourly or 15-minute) in Mano ESO and import that file.",
+      "newFile": "New file",
+      "retry": "Try again",
+      "cancel": "Cancel",
+      "kind": {
+        "empty": "The file is empty.",
+        "tooLarge": "The file is too large.",
+        "badZip": "The ZIP file can't be opened. It may be damaged.",
+        "zipNotOneCsv": "The ZIP file must hold exactly one CSV file.",
+        "unreadableText": "The text of the file could not be read.",
+        "dailyExport": "This is a daily export (Dieniniai), which has no hourly readings.",
+        "monthlyExport": "This is a monthly export (Suminiai), which has no hourly readings.",
+        "notEsoFile": "This does not look like an ESO consumption export.",
+        "missingColumns": "Columns are missing.",
+        "duplicateColumns": "Some columns appear more than once.",
+        "malformedRow": "Some rows have the wrong number of fields or a broken quote.",
+        "badEnergyType": "Some rows have an unknown energy type.",
+        "badTimestamp": "Some rows have a date and time that can't be read.",
+        "wrongOffset": "Some rows have a time zone offset that doesn't match Lithuanian time.",
+        "misalignedTime": "Some rows start at a time that isn't a whole quarter of an hour.",
+        "badQuality": "Some rows have an unknown quality value.",
+        "badKwh": "Some rows have a kWh value that can't be read.",
+        "badPermittedPower": "Some rows have a permitted power that can't be read.",
+        "mixedResolution": "The file mixes hourly and 15-minute readings.",
+        "spanTooLong": "The file covers more than 37 months.",
+        "noReadings": "The file has no readings."
+      }
+    }
   }
 }

@@ -1,4 +1,7 @@
-function evaluate(condition: string, options: { width: number; prefersDark: boolean }): boolean {
+function evaluate(
+  condition: string,
+  options: { width: number; prefersDark: boolean; prefersReducedMotion: boolean },
+): boolean {
   const normalized = condition.trim().replace(/\s+/g, ' ')
   const width = /^\(\s*(min|max)-width\s*:\s*(\d+(?:\.\d+)?)px\s*\)$/.exec(normalized)
   if (width) {
@@ -7,6 +10,9 @@ function evaluate(condition: string, options: { width: number; prefersDark: bool
   }
   if (/^\(\s*prefers-color-scheme\s*:\s*dark\s*\)$/.test(normalized)) {
     return options.prefersDark
+  }
+  if (/^\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)$/.test(normalized)) {
+    return options.prefersReducedMotion
   }
   return false
 }
@@ -17,11 +23,19 @@ export type MatchMediaFake = ((query: string) => MediaQueryList) & {
 }
 
 /**
- * A `matchMedia` fake for jsdom, which has none. Answers width and dark-mode queries; `resize`
+ * A `matchMedia` fake for jsdom, which has none. Answers width, dark-mode and reduced-motion queries; `resize`
  * moves the width afterwards and notifies the listeners.
  */
-const createMatchMedia = (options: { width: number; prefersDark?: boolean }): MatchMediaFake => {
-  const settings = { width: options.width, prefersDark: options.prefersDark ?? false }
+const createMatchMedia = (options: {
+  width: number
+  prefersDark?: boolean
+  prefersReducedMotion?: boolean
+}): MatchMediaFake => {
+  const settings = {
+    width: options.width,
+    prefersDark: options.prefersDark ?? false,
+    prefersReducedMotion: options.prefersReducedMotion ?? false,
+  }
   const listeners = new Set<EventListenerOrEventListenerObject>()
   const matchMedia = (query: string) => {
     const media = query.replace(/^@media\s+/, '')

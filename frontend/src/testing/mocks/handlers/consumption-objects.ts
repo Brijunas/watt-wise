@@ -5,6 +5,9 @@ import { env } from '@/config/env'
 export const consumptionObjectsUrl = (id?: string) =>
   `${env.apiBaseUrl}/api/v1/consumption-objects${id === undefined ? '' : `/${id}`}`
 
+/** The URL of one object's import endpoint. */
+export const consumptionImportsUrl = (id: string) => `${consumptionObjectsUrl(id)}/imports`
+
 export interface ConsumptionObjectFixture {
   id: string
   name: string

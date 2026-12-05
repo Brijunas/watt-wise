@@ -33,6 +33,27 @@ describe('createMatchMedia', () => {
     ).toBe(true)
   })
 
+  it('answers prefers-reduced-motion', () => {
+    expect(createMatchMedia({ width: 900 })('(prefers-reduced-motion: reduce)').matches).toBe(false)
+    expect(
+      createMatchMedia({ width: 900, prefersReducedMotion: true })(
+        '(prefers-reduced-motion: reduce)',
+      ).matches,
+    ).toBe(true)
+  })
+
+  it('does not take reduced motion for dark mode or the other way round', () => {
+    const reduced = createMatchMedia({ width: 900, prefersReducedMotion: true })
+    const dark = createMatchMedia({ width: 900, prefersDark: true })
+    expect(reduced('(prefers-color-scheme: dark)').matches).toBe(false)
+    expect(dark('(prefers-reduced-motion: reduce)').matches).toBe(false)
+  })
+
+  it('does not match prefers-reduced-motion: no-preference when reduced motion is on', () => {
+    const matchMedia = createMatchMedia({ width: 900, prefersReducedMotion: true })
+    expect(matchMedia('(prefers-reduced-motion: no-preference)').matches).toBe(false)
+  })
+
   it('does not match unknown queries', () => {
     expect(createMatchMedia({ width: 900 })('(orientation: portrait)').matches).toBe(false)
   })

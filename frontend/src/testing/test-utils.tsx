@@ -49,6 +49,8 @@ const renderWithProviders = (ui: ReactElement, options: RenderOptions = {}) => {
 export interface RenderRoutesOptions extends RenderOptions {
   /** The screen width in px: 360 is a phone (`xs`), 900 is `md`. Defaults to 360. */
   width?: number
+  /** Answers `(prefers-reduced-motion: reduce)` as matching. Defaults to false. */
+  prefersReducedMotion?: boolean
 }
 
 /**
@@ -68,9 +70,9 @@ export const raiseRouteAsyncUtilTimeout = () => {
 export const renderRoutesAt = (
   routes: RouteObject[],
   path: string | { pathname: string; search?: string; hash?: string; state?: unknown },
-  { width = 360, ...options }: RenderRoutesOptions = {},
+  { width = 360, prefersReducedMotion = false, ...options }: RenderRoutesOptions = {},
 ) => {
-  stubMatchMedia({ width })
+  stubMatchMedia({ width, prefersReducedMotion })
   raiseRouteAsyncUtilTimeout()
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   return { router, ...renderWithProviders(<RouterProvider router={router} />, options) }
