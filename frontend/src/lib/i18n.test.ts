@@ -4,6 +4,8 @@ import aboutEn from '@/features/about/locales/en.json'
 import aboutLt from '@/features/about/locales/lt.json'
 import accountsEn from '@/features/accounts/locales/en.json'
 import accountsLt from '@/features/accounts/locales/lt.json'
+import consumptionEn from '@/features/consumption/locales/en.json'
+import consumptionLt from '@/features/consumption/locales/lt.json'
 import devicesEn from '@/features/devices/locales/en.json'
 import devicesLt from '@/features/devices/locales/lt.json'
 import settingsEn from '@/features/settings/locales/en.json'
@@ -31,6 +33,20 @@ describe('app i18n', () => {
 
   it('has the same keys in both languages for the devices namespace', () => {
     expect(flattenKeys(devicesLt).sort()).toEqual(flattenKeys(devicesEn).sort())
+  })
+
+  it('has the same keys in both languages for the consumption namespace', () => {
+    expect(flattenKeys(consumptionLt).sort()).toEqual(flattenKeys(consumptionEn).sort())
+  })
+
+  it('resolves the consumption namespace in English and Lithuanian', async () => {
+    const i18n = createAppI18n()
+    await i18n.changeLanguage('en')
+    expect(i18n.t('add', { ns: 'consumption' })).toBe('Add object')
+    expect(i18n.t('nav.consumption', { ns: 'app' })).toBe('Consumption')
+    await i18n.changeLanguage('lt')
+    expect(i18n.t('add', { ns: 'consumption' })).toBe('Pridėti objektą')
+    expect(i18n.t('nav.consumption', { ns: 'app' })).toBe('Suvartojimas')
   })
 
   it('has the same keys in both languages for the settings namespace', () => {

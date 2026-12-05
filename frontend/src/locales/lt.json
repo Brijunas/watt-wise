@@ -1,5 +1,5 @@
 {
-  "nav": { "home": "Pradžia", "placeholder": "Pavyzdys", "about": "Apie" },
+  "nav": { "home": "Pradžia", "consumption": "Suvartojimas", "about": "Apie" },
   "accountMenu": {
     "label": "Paskyra",
     "settings": "Nustatymai",

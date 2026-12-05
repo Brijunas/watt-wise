@@ -1,0 +1,44 @@
+{
+  "title": "Suvartojimas",
+  "add": "Pridėti objektą",
+  "retry": "Bandyti dar kartą",
+  "empty": "Dar neturite suvartojimo objektų. Pridėkite objektą, kad galėtumėte importuoti jo rodmenis iš ESO.",
+  "deleted": "Objektas „{{name}}“ ištrintas.",
+  "permittedPower": {
+    "line": "Leistinoji galia: {{value}}",
+    "value": "{{value}} kW",
+    "notSet": "Nenurodyta"
+  },
+  "object": {
+    "import": "Importuoti rodmenis",
+    "edit": "Redaguoti",
+    "delete": "Ištrinti",
+    "readings": "Rodmenys",
+    "readingsPlaceholder": "Jūsų rodmenys bus rodomi čia po importavimo."
+  },
+  "notFound": {
+    "title": "Objektas nerastas",
+    "message": "Šio objekto nėra arba jis buvo ištrintas.",
+    "back": "Grįžti į suvartojimą"
+  },
+  "form": {
+    "createTitle": "Pridėti suvartojimo objektą",
+    "editTitle": "Redaguoti „{{name}}“",
+    "name": "Pavadinimas",
+    "power": "Leistinoji galia, kW (neprivaloma)",
+    "create": "Pridėti",
+    "save": "Įrašyti",
+    "cancel": "Atšaukti"
+  },
+  "delete": {
+    "title": "Ištrinti „{{name}}“?",
+    "body": "Kartu bus ištrinti ir jo rodmenys. Šio veiksmo atšaukti negalėsite.",
+    "cancel": "Atšaukti",
+    "confirm": "Ištrinti"
+  },
+  "import": {
+    "title": "Rodmenų importavimas",
+    "soon": "Importavimas bus pasiekiamas netrukus.",
+    "back": "Grįžti į „{{name}}“"
+  }
+}

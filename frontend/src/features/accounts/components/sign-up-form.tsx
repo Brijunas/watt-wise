@@ -17,9 +17,9 @@ import {
   useMounted,
 } from '@wattwise/ui'
 import { paths } from '@/config/routes'
+import applyFieldErrors from '@/utils/apply-field-errors'
 import { signUpSchema } from '../schemas/sign-up-schema'
 import type { SignUpInput, SignUpValues } from '../schemas/sign-up-schema'
-import applyFieldErrors from '../utils/apply-field-errors'
 
 const SignUpForm = () => {
   const { t, i18n } = useTranslation('accounts')

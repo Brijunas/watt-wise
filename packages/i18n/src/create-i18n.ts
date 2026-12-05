@@ -110,8 +110,17 @@ type FlattenKeys<T> = {
   [K in keyof T & string]: T[K] extends string ? K : `${K}.${FlattenKeys<T[K]>}`
 }[keyof T & string]
 
-/** Every key of the shared `validation` namespace, such as `required` or `password.tooShort`. */
-export type ValidationKey = FlattenKeys<typeof enValidation>
+// A plural key's suffix (`tooLong_one`, `tooLong_other`) is not part of the key a caller uses.
+type WithoutPluralSuffix<K extends string> = K extends `${infer Base}_${
+  'zero' | 'one' | 'two' | 'few' | 'many' | 'other'}`
+  ? Base
+  : K
+
+/**
+ * Every key of the shared `validation` namespace, such as `required` or `password.tooShort`; a
+ * plural text is its base key (`tooLong`), resolved by the `count` parameter.
+ */
+export type ValidationKey = WithoutPluralSuffix<FlattenKeys<typeof enValidation>>
 
 /** Every key of the shared `errors` namespace, such as `invalidCredentials` or `network`. */
 export type ErrorKey = FlattenKeys<typeof enErrors>

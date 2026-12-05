@@ -59,11 +59,6 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('./routes/home')).default }),
       },
       {
-        path: paths.placeholder,
-        HydrateFallback: PageLoading,
-        lazy: async () => ({ Component: (await import('./routes/placeholder')).default }),
-      },
-      {
         path: paths.about,
         HydrateFallback: PageLoading,
         lazy: async () => ({ Component: (await import('./routes/about')).default }),
@@ -75,6 +70,25 @@ export const routes: RouteObject[] = [
             path: paths.changePassword,
             HydrateFallback: PageLoading,
             lazy: async () => ({ Component: (await import('./routes/change-password')).default }),
+          },
+          {
+            path: paths.consumption,
+            HydrateFallback: PageLoading,
+            lazy: async () => ({ Component: (await import('./routes/consumption')).default }),
+          },
+          {
+            path: paths.consumptionObjectPattern,
+            HydrateFallback: PageLoading,
+            lazy: async () => ({
+              Component: (await import('./routes/consumption-object')).default,
+            }),
+          },
+          {
+            path: paths.consumptionImportPattern,
+            HydrateFallback: PageLoading,
+            lazy: async () => ({
+              Component: (await import('./routes/consumption-import')).default,
+            }),
           },
           {
             path: paths.settings,

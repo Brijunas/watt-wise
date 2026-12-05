@@ -5,6 +5,7 @@ import { generatedApi } from './generated/api'
 
 export type {
   AboutResponse,
+  ConsumptionObjectResponse,
   GetAboutApiResponse,
   Me,
   SessionResponse,
@@ -39,9 +40,14 @@ const withRetryAfter = (
 // The session endpoints also keep `@wattwise/core`'s session state in step: the access token a
 // sign-in or password change returns is stored, and a sign-out clears it and the API cache.
 export const api = generatedApi.enhanceEndpoints({
-  addTagTypes: ['About', 'Session'],
+  addTagTypes: ['About', 'Session', 'ConsumptionObject'],
   endpoints: {
     getAbout: { providesTags: ['About'] },
+    // There is no GET by id: the list is the one source, so every write invalidates it.
+    listConsumptionObjects: { providesTags: [{ type: 'ConsumptionObject', id: 'LIST' }] },
+    createConsumptionObject: { invalidatesTags: [{ type: 'ConsumptionObject', id: 'LIST' }] },
+    updateConsumptionObject: { invalidatesTags: [{ type: 'ConsumptionObject', id: 'LIST' }] },
+    deleteConsumptionObject: { invalidatesTags: [{ type: 'ConsumptionObject', id: 'LIST' }] },
     // The answer starts the session only if nothing changed it since the request was sent: a late
     // answer can't undo a sign-out or replace a newer sign-in.
     signIn: {
@@ -162,4 +168,8 @@ export const {
   useListSessionsQuery,
   useEndSessionMutation,
   useSignOutEverywhereMutation,
+  useListConsumptionObjectsQuery,
+  useCreateConsumptionObjectMutation,
+  useUpdateConsumptionObjectMutation,
+  useDeleteConsumptionObjectMutation,
 } = api

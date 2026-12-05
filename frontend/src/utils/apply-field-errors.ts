@@ -18,7 +18,8 @@ const applyFieldErrors = <Values extends FieldValues>(
   let marked = false
   for (const field of fields) {
     if (Object.hasOwn(messages, field)) {
-      setError(field, { message: encodeValidationMessage('invalid') })
+      // The first marked field takes the focus, so a failed submit lands on what to fix (3.3.1).
+      setError(field, { message: encodeValidationMessage('invalid') }, { shouldFocus: !marked })
       marked = true
     }
   }

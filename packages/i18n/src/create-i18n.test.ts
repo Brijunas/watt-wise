@@ -143,6 +143,35 @@ describe('translations', () => {
     )
   })
 
+  it.each([
+    ['en', 'tooLong', { count: 1 }, 'Use at most 1 character'],
+    ['en', 'tooLong', { count: 60 }, 'Use at most 60 characters'],
+    ['lt', 'tooLong', { count: 1 }, 'Naudokite ne daugiau kaip 1 simbolį'],
+    ['lt', 'tooLong', { count: 2 }, 'Naudokite ne daugiau kaip 2 simbolius'],
+    ['lt', 'tooLong', { count: 60 }, 'Naudokite ne daugiau kaip 60 simbolių'],
+    ['lt', 'tooLong', { count: 1.5 }, 'Naudokite ne daugiau kaip 1.5 simbolio'],
+    ['en', 'nameTaken', {}, 'This name is already in use'],
+    ['lt', 'nameTaken', {}, 'Toks pavadinimas jau naudojamas'],
+    ['en', 'number', {}, 'Enter a number'],
+    ['lt', 'number', {}, 'Įveskite skaičių'],
+    ['en', 'maxDecimals', { count: 1 }, 'Use at most 1 decimal place'],
+    ['en', 'maxDecimals', { count: 3 }, 'Use at most 3 decimal places'],
+    ['lt', 'maxDecimals', { count: 1 }, 'Naudokite ne daugiau kaip 1 skaitmenį po kablelio'],
+    ['lt', 'maxDecimals', { count: 3 }, 'Naudokite ne daugiau kaip 3 skaitmenis po kablelio'],
+    ['lt', 'maxDecimals', { count: 10 }, 'Naudokite ne daugiau kaip 10 skaitmenų po kablelio'],
+    ['en', 'positive', {}, 'Enter a number greater than 0'],
+    ['lt', 'positive', {}, 'Įveskite skaičių, didesnį už 0'],
+  ] as const)('resolves the %s validation text for %s', (lng, key, params, expected) => {
+    expect(createI18n({ lng }).t(key, { ns: 'validation', ...params })).toBe(expected)
+  })
+
+  it.each([
+    ['en', 'This object no longer exists.'],
+    ['lt', 'Šio objekto nebėra.'],
+  ] as const)('resolves the %s text of an object that no longer exists', (lng, expected) => {
+    expect(createI18n({ lng }).t('consumptionObjectNotFound', { ns: 'errors' })).toBe(expected)
+  })
+
   it('resolves the auth namespace in both languages', () => {
     expect(createI18n({ lng: 'en' }).t('signIn.submit', { ns: 'auth' })).toBe('Sign in')
     expect(createI18n({ lng: 'lt' }).t('signIn.forgotPassword', { ns: 'auth' })).toBe(

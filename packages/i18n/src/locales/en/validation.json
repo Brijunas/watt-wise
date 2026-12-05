@@ -9,5 +9,12 @@
     "symbol": "The password must contain a symbol"
   },
   "invalid": "This value is not valid",
-  "invalidCurrentPassword": "The current password is wrong."
+  "invalidCurrentPassword": "The current password is wrong.",
+  "tooLong_one": "Use at most {{count}} character",
+  "tooLong_other": "Use at most {{count}} characters",
+  "nameTaken": "This name is already in use",
+  "number": "Enter a number",
+  "maxDecimals_one": "Use at most {{count}} decimal place",
+  "maxDecimals_other": "Use at most {{count}} decimal places",
+  "positive": "Enter a number greater than 0"
 }

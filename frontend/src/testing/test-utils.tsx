@@ -67,7 +67,7 @@ export const raiseRouteAsyncUtilTimeout = () => {
 /** Renders the given `routes` (the app's real ones, from `app/router.tsx`) at `path` in a memory router. */
 export const renderRoutesAt = (
   routes: RouteObject[],
-  path: string | { pathname: string; search?: string; state?: unknown },
+  path: string | { pathname: string; search?: string; hash?: string; state?: unknown },
   { width = 360, ...options }: RenderRoutesOptions = {},
 ) => {
   stubMatchMedia({ width })

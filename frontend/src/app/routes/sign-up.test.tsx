@@ -105,6 +105,57 @@ describe('Sign-up route', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
+  it.each([
+    ['en', 'Create an account', 'Create account', 'Email', 'Password'],
+    ['lt', 'Sukurti paskyrą', 'Sukurti paskyrą', 'El. paštas', 'Slaptažodis'],
+  ] as const)(
+    'focuses the first invalid field after a validation answer in %s',
+    async (language, title, submit, emailLabel, passwordLabel) => {
+      const user = userEvent.setup()
+      server.use(
+        http.post(authUrl('/register'), () =>
+          problemResponse({
+            status: 400,
+            code: 'Validation.Failed',
+            errors: { password: ['bad'], email: ['bad'] },
+          }),
+        ),
+      )
+      renderRoutesAt(routes, '/sign-up', { session: 'signedOut', language })
+      await screen.findByRole('heading', { level: 1, name: title })
+      await user.type(screen.getByLabelText(emailLabel, { selector: 'input' }), 'jonas@example.com')
+      await user.type(screen.getByLabelText(passwordLabel, { selector: 'input' }), strongPassword)
+      await user.click(screen.getByRole('button', { name: submit }))
+
+      await waitFor(() => {
+        expect(document.activeElement).toBe(
+          screen.getByLabelText(emailLabel, { selector: 'input' }),
+        )
+      })
+    },
+  )
+
+  it('focuses the password when only it is invalid on the server', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.post(authUrl('/register'), () =>
+        problemResponse({
+          status: 400,
+          code: 'Validation.Failed',
+          errors: { password: ['bad'] },
+        }),
+      ),
+    )
+    renderRoutesAt(routes, '/sign-up', { session: 'signedOut', language: 'en' })
+    await screen.findByRole('heading', { level: 1, name: 'Create an account' })
+    await fill(user)
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByLabelText('Password', { selector: 'input' }))
+    })
+  })
+
   it('shows the general message for a field error on another field', async () => {
     const user = userEvent.setup()
     server.use(

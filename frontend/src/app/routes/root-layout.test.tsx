@@ -76,16 +76,27 @@ describe('RootLayout', () => {
     )
   })
 
-  it('moves to the Placeholder page and the current marker with a click', async () => {
+  it('moves to the Consumption page and the current marker with a click', async () => {
     const user = userEvent.setup()
-    renderAt('/', 360)
+    renderAt('/', 360, 'signedIn')
     await screen.findByRole('heading', { level: 1, name: 'Home' })
-    await user.click(screen.getByRole('link', { name: 'Placeholder' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Placeholder' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Placeholder' }).getAttribute('aria-current')).toBe(
+    await user.click(screen.getByRole('link', { name: 'Consumption' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Consumption' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Consumption' }).getAttribute('aria-current')).toBe(
       'page',
     )
     expect(screen.getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBeNull()
+  })
+
+  it('lists Home, Consumption and About in that order', async () => {
+    renderAt('/', 900)
+    await screen.findByRole('heading', { level: 1, name: 'Home' })
+    const nav = screen.getByRole('navigation', { name: 'Main navigation' })
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((item) => item.textContent),
+    ).toEqual(['Home', 'Consumption', 'About'])
   })
 
   it('lists the About link', async () => {
@@ -95,12 +106,17 @@ describe('RootLayout', () => {
     expect(within(nav).getByRole('link', { name: 'About' })).toBeTruthy()
   })
 
-  it('renders the Placeholder page directly', async () => {
-    renderAt('/placeholder', 900)
-    expect(await screen.findByRole('heading', { level: 1, name: 'Placeholder' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Placeholder' }).getAttribute('aria-current')).toBe(
+  it('marks Consumption current on the Consumption page', async () => {
+    renderAt('/consumption', 900, 'signedIn')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Consumption' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Consumption' }).getAttribute('aria-current')).toBe(
       'page',
     )
+  })
+
+  it('answers /placeholder with Page not found', async () => {
+    renderAt('/placeholder', 900)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeTruthy()
   })
 
   it('shows Page not found inside the shell and links back home', async () => {
@@ -146,7 +162,7 @@ describe('RootLayout', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Pradžia' })).toBeTruthy()
     const nav = screen.getByRole('navigation', { name: 'Pagrindinė navigacija' })
     expect(within(nav).getByRole('link', { name: 'Pradžia' })).toBeTruthy()
-    expect(within(nav).getByRole('link', { name: 'Pavyzdys' })).toBeTruthy()
+    expect(within(nav).getByRole('link', { name: 'Suvartojimas' })).toBeTruthy()
     expect(within(nav).getByRole('link', { name: 'Apie' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Išvaizda' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Paskyra' })).toBeTruthy()

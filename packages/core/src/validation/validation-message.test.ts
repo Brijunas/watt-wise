@@ -30,6 +30,16 @@ describe('decodeValidationMessage', () => {
     })
   })
 
+  it.each([
+    ['tooLong|{"count":60}', { key: 'tooLong', params: { count: 60 } }],
+    ['maxDecimals|{"count":3}', { key: 'maxDecimals', params: { count: 3 } }],
+    ['nameTaken', { key: 'nameTaken' }],
+    ['number', { key: 'number' }],
+    ['positive', { key: 'positive' }],
+  ])('decodes the consumption key message %s', (message, expected) => {
+    expect(decodeValidationMessage(message)).toEqual(expected)
+  })
+
   it('round-trips string and number parameters', () => {
     const encoded = encodeValidationMessage('invalid', { a: 'x|y', b: 2 })
 

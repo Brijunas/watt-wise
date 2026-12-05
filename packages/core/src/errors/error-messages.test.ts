@@ -12,6 +12,7 @@ describe('errorMessage', () => {
     ['Accounts.AccountNotFound', 'accountNotFound'],
     ['Accounts.PasswordChangeConflict', 'passwordChangeConflict'],
     ['Accounts.SessionNotFound', 'sessionNotFound'],
+    ['Consumption.ObjectNotFound', 'consumptionObjectNotFound'],
     ['Validation.Failed', 'validationFailed'],
     ['General.Unexpected', 'unexpected'],
   ])('maps %s to %s', (code, key) => {

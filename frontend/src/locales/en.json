@@ -1,5 +1,5 @@
 {
-  "nav": { "home": "Home", "placeholder": "Placeholder", "about": "About" },
+  "nav": { "home": "Home", "consumption": "Consumption", "about": "About" },
   "accountMenu": {
     "label": "Account",
     "settings": "Settings",
