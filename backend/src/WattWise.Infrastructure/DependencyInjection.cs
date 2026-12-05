@@ -8,6 +8,7 @@ using NodaTime;
 
 using WattWise.Application;
 using WattWise.Application.Accounts;
+using WattWise.Application.Consumption;
 using WattWise.Application.Email;
 using WattWise.Infrastructure.Accounts;
 using WattWise.Infrastructure.Email;
@@ -47,6 +48,15 @@ public static class DependencyInjection
         services.AddEmail();
         services.AddEmailOutbox();
         services.AddAccounts();
+        services.AddConsumption();
+        return services;
+    }
+
+    /// <summary>Registers the consumption ports: the objects' repository and read port.</summary>
+    private static IServiceCollection AddConsumption(this IServiceCollection services)
+    {
+        services.AddScoped<IConsumptionObjectRepository, ConsumptionObjectRepository>();
+        services.AddScoped<IConsumptionQueries, ConsumptionQueries>();
         return services;
     }
 

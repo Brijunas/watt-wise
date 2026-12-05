@@ -20,25 +20,34 @@ A consumption object is a place whose electricity use the user tracks (a home, a
 
 ## Where the code lives
 
-The feature's word is `Consumption` in every project ([architecture.md](../architecture.md#folders)): a `Consumption/` folder in Domain, Application, Infrastructure and Api, and the same in the test projects. S7.2 to S7.4 fill the folders and list their types here. The browser side lives in the frontend's `consumption` feature ([structure.md](../../../frontend/docs/structure.md#features)); S7.6 decides where the parser sits.
+The feature's word is `Consumption` in every project ([architecture.md](../architecture.md#folders)): a `Consumption/` folder in Domain, Application, Infrastructure and Api, and the same in the test projects. S7.3 and S7.4 add their types to this list. The browser side lives in the frontend's `consumption` feature ([structure.md](../../../frontend/docs/structure.md#features)); S7.6 decides where the parser sits.
+
+S7.2's types:
+
+- **Domain:** `ConsumptionObject` (`Create`, `Update`, `NormalizeName`).
+- **Application:** `ListConsumptionObjectsQuery`, `CreateConsumptionObjectCommand`, `UpdateConsumptionObjectCommand` and `DeleteConsumptionObjectCommand` with their handlers, a validator for the create and the update, `ConsumptionObjectSummary`, `ConsumptionErrors`, the ports `IConsumptionObjectRepository` and `IConsumptionQueries`, and `UniqueConflictException` (beside `ConcurrencyConflictException`).
+- **Infrastructure:** `ConsumptionObjectConfiguration`, `ConsumptionObjectRepository` and `ConsumptionQueries`; `UnitOfWork` turns a PostgreSQL unique violation into `UniqueConflictException`.
+- **Api:** `ConsumptionEndpointModule` with `CreateConsumptionObjectRequest`, `UpdateConsumptionObjectRequest` and `ConsumptionObjectResponse`.
 
 ## Model
 
-- **`ConsumptionObject`**: id, account id, name and permitted power (kW, `numeric`, nullable). Another aggregate of the account; deleting the account or the object deletes its readings.
+- **`ConsumptionObject`**: id, account id, name, normalized name and permitted power (kW, plain `numeric` with no precision, nullable). Another aggregate of the account; deleting the account or the object deletes its readings. The table `app.consumption_objects` has a foreign key to the account with cascade delete and a unique index on account id and normalized name.
 - **`Reading`**: object id, energy type, UTC start (`timestamptz`), duration (15 or 60 minutes), kWh (`numeric(12,3)`), source and quality. The key is object, energy type and UTC start, and readings of one object and energy type never overlap: an hour is never stored at two resolutions.
 - Readings are stored at the resolution they arrive in, never summed or split. Time is UTC in storage; Europe/Vilnius days exist only at the edges (range dates in S7.4, the ESO file's offsets).
-- Columns, the EF mapping and the regenerated `Initial` migration are S7.2's and S7.3's ([architecture.md](../architecture.md#persistence)).
+- The objects' table is in the regenerated `Initial` migration; S7.3 adds the readings' ([architecture.md](../architecture.md#persistence)).
 
 ## Bounds and names
 
 - kWh is at least 0 with at most 3 decimals and has no maximum; it fits `numeric(12,3)`.
 - One import spans at most 37 months. A start is aligned to its resolution (a quarter hour or an hour).
-- The name is trimmed, 1 to 60 characters, and unique per account ignoring case.
-- Permitted power is greater than 0 with at most 3 decimals, or empty.
+- The name is trimmed, 1 to 60 characters, and unique per account ignoring case. The 60 counts UTF-16 code units (C#'s string length, the same as a JavaScript string's `length`, so the frontend's `maxLength` agrees); PostgreSQL's `varchar(60)` counts code points, so a valid name always fits. Uniqueness is on the **normalized name**: the trimmed name in NFKC form, lowercased invariantly, computed in .NET (`ConsumptionObject.NormalizeName`) so it doesn't depend on the database's locale. The column has no length limit, because NFKC can lengthen a name. A create or rename onto a taken name answers `Consumption.NameTaken`; a race between two requests is caught by the unique index and answers the same. A rename that only changes the case of the object's own name succeeds.
+- Permitted power is greater than 0 with at most 3 decimals (by value: `1.500` is fine), or empty (`null`). It is stored as an unbounded `numeric`, so a large value is valid and never a 500.
+- `permittedPowerKw` is read with strict number handling: a quoted number (`"5"`) is a 400, and the OpenAPI schema says `number`, not `number | string`. This is an attribute on the request properties, not a change to the Api's JSON settings. The same attribute on the response record changes nothing on output; it is there only so the OpenAPI schema says `number`.
+- Validation messages never repeat the submitted value ([security.md](../../../docs/security.md)).
 
 ## Endpoints
 
-All under `/api/v1` and signed-in only. This lists paths and verbs; S7.2 to S7.4 add the request records and the codes under `Consumption.*` ([error-handling.md](../error-handling.md#the-contract-clients-see)).
+All under `/api/v1` and signed-in only. This lists paths and verbs; S7.2 filled in the objects below, S7.3 and S7.4 add the rest under `Consumption.*` ([error-handling.md](../error-handling.md#the-contract-clients-see)).
 
 | Path                                 | Verbs                          | What                                                                            |
 | ------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------- |
@@ -48,6 +57,17 @@ All under `/api/v1` and signed-in only. This lists paths and verbs; S7.2 to S7.4
 | `/consumption-objects/{id}/readings` | `GET`, `POST`, `PUT`, `DELETE` | List a range of one energy type; add one; edit one's kWh; delete one or a range |
 
 - A validation failure is a 400 ProblemDetails, an anonymous request is 401, and an unknown object or reading, or another account's, is 404, the same answer as for sessions ([accounts.md](accounts.md#sessions-and-devices)).
+- **Codes:** `Consumption.ObjectNotFound` (404, unknown and another account's alike) and `Consumption.NameTaken` (409).
+- **Objects** (S7.2). Bodies are `{name, permittedPowerKw}` (`permittedPowerKw` a number or `null`); the response is `{id, name, permittedPowerKw}`.
+
+| Call                               | Success                                                                                                                                                            | Errors             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| `GET /consumption-objects`         | 200, an array in creation order, to the millisecond (by id, a version 7 GUID with no counter, so objects created in the same millisecond may list in either order) | 401                |
+| `POST /consumption-objects`        | 201 with the object and no `Location` (there is no `GET` by id)                                                                                                    | 400, 401, 409      |
+| `PUT /consumption-objects/{id}`    | 200 with the object; a full replace, `null` clears the permitted power                                                                                             | 400, 401, 404, 409 |
+| `DELETE /consumption-objects/{id}` | 204; deletes the object and, once S7.3 adds them, its readings                                                                                                     | 401, 404           |
+
+- Deleting an account deletes its objects through the foreign key's cascade.
 - **Import request:** one series per energy type, `{energyType, resolutionMinutes, startUtc, values[], estimated[]}`, where `values` holds kWh (null for a missing slot) and `estimated` the indexes of the estimated slots; plus `permittedPowerKw?`, `conflictPolicy` and `dryRun`. The JSON settings are strict ([security.md](../../../docs/security.md#consumption-import)).
 - **`dryRun` response:** counts of new, identical and differing readings, how many differing ones are manual edits, up to 5 samples (stored against file) and the permitted power change. A commit answers with the same counts of what it wrote.
 

@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
+using Npgsql;
+
 using WattWise.Application;
 using WattWise.Infrastructure.Persistence;
 
@@ -18,6 +20,11 @@ internal sealed class UnitOfWork(AppDbContext context) : IUnitOfWork
             // The context keeps the failed changes; drop them so the handler can load fresh state and go on.
             context.ChangeTracker.Clear();
             throw new ConcurrencyConflictException(exception);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            context.ChangeTracker.Clear();
+            throw new UniqueConflictException(exception);
         }
     }
 }

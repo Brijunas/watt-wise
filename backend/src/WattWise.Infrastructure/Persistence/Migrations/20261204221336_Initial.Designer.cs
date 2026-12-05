@@ -13,8 +13,8 @@ using WattWise.Infrastructure.Persistence;
 namespace WattWise.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261112075918_Initial")]
-partial class _20261112075918_Initial
+[Migration("20261204221336_Initial")]
+partial class _20261204221336_Initial
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -22,7 +22,7 @@ partial class _20261112075918_Initial
 #pragma warning disable 612, 618
         modelBuilder
             .HasDefaultSchema("app")
-            .HasAnnotation("ProductVersion", "11.0.0-rc.3.26522.148")
+            .HasAnnotation("ProductVersion", "11.0.0")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -293,6 +293,41 @@ partial class _20261112075918_Initial
                 b.ToTable("sessions", "app");
             });
 
+        modelBuilder.Entity("WattWise.Domain.Consumption.ConsumptionObject", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("account_id");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)")
+                    .HasColumnName("name");
+
+                b.Property<string>("NormalizedName")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("normalized_name");
+
+                b.Property<decimal?>("PermittedPowerKw")
+                    .HasColumnType("numeric")
+                    .HasColumnName("permitted_power_kw");
+
+                b.HasKey("Id")
+                    .HasName("pk_consumption_objects");
+
+                b.HasIndex("AccountId", "NormalizedName")
+                    .IsUnique()
+                    .HasDatabaseName("ix_consumption_objects_account_id_normalized_name");
+
+                b.ToTable("consumption_objects", "app");
+            });
+
         modelBuilder.Entity("WattWise.Infrastructure.Accounts.AccountIdentity", b =>
             {
                 b.Property<Guid>("Id")
@@ -553,6 +588,16 @@ partial class _20261112075918_Initial
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_sessions_accounts_account_id");
+            });
+
+        modelBuilder.Entity("WattWise.Domain.Consumption.ConsumptionObject", b =>
+            {
+                b.HasOne("WattWise.Domain.Accounts.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_consumption_objects_accounts_account_id");
             });
 
         modelBuilder.Entity("WattWise.Infrastructure.Accounts.AccountIdentity", b =>
