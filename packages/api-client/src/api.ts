@@ -7,10 +7,13 @@ export type {
   AboutResponse,
   ConsumptionObjectResponse,
   EnergyType,
+  ConflictPolicy,
   GetAboutApiResponse,
   ImportReadingsRequest,
+  ImportReadingsResponse,
   ImportSeriesRequest,
   Me,
+  PermittedPowerChangeResponse,
   SessionResponse,
   SignedInResponse,
 } from './generated/api'
@@ -51,6 +54,14 @@ export const api = generatedApi.enhanceEndpoints({
     createConsumptionObject: { invalidatesTags: [{ type: 'ConsumptionObject', id: 'LIST' }] },
     updateConsumptionObject: { invalidatesTags: [{ type: 'ConsumptionObject', id: 'LIST' }] },
     deleteConsumptionObject: { invalidatesTags: [{ type: 'ConsumptionObject', id: 'LIST' }] },
+    // A committed import may change the object's permitted power. RTK Query invalidates on a
+    // failure too, so the result is checked: a dry run or a failed request leaves the list alone.
+    importConsumptionReadings: {
+      invalidatesTags: (result, _error, arg) =>
+        result !== undefined && !arg.importReadingsRequest.dryRun
+          ? [{ type: 'ConsumptionObject', id: 'LIST' }]
+          : [],
+    },
     // The answer starts the session only if nothing changed it since the request was sent: a late
     // answer can't undo a sign-out or replace a newer sign-in.
     signIn: {
@@ -175,4 +186,5 @@ export const {
   useCreateConsumptionObjectMutation,
   useUpdateConsumptionObjectMutation,
   useDeleteConsumptionObjectMutation,
+  useImportConsumptionReadingsMutation,
 } = api

@@ -45,6 +45,7 @@ The ESO parser's tests ([consumption.md](../../backend/docs/features/consumption
 
 - **Layout.** `src/features/consumption/fixtures/eso/corpus/` holds one file per known failure or fix; the manifest `fixtures/eso/corpus.ts` is plain data, an array of `{ file, expect }` with the status, error, question or fix kinds and, for a parsed file, the series count, resolutions and reading counts. It imports types only and nothing Vite-specific, so a Playwright suite can import it too.
 - **Adding a case.** Put the file in `corpus/` and its entry in `corpus.ts`; `corpus.test.ts` gives each entry a named test, so nothing else changes.
+- **Route tests.** jsdom has no `Worker`, so the import screen's tests replace `parse-eso-file-in-worker` with `vi.mock`, returning canned `EsoParseResult`s.
 - **Binary files.** The ZIPs and the windows-1257, UTF-16 and CRLF files keep their exact bytes: `.gitattributes` marks `corpus/**` as `-text`, so git never converts their line endings.
 
 ## Accessibility tests

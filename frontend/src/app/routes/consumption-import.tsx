@@ -1,14 +1,14 @@
 import { useParams } from 'react-router'
-import ConsumptionImportStub from '@/features/consumption/components/consumption-import-stub'
+import ConsumptionImport from '@/features/consumption/components/consumption-import'
 import ConsumptionObjectGate from '@/features/consumption/components/consumption-object-gate'
 
-const ConsumptionImport = () => {
+const ConsumptionImportRoute = () => {
   const { id } = useParams()
   return (
     <ConsumptionObjectGate id={id}>
-      {(object) => <ConsumptionImportStub object={object} />}
+      {(object) => <ConsumptionImport object={object} />}
     </ConsumptionObjectGate>
   )
 }
 
-export default ConsumptionImport
+export default ConsumptionImportRoute

@@ -348,6 +348,102 @@ describe('api', () => {
       expect(requests()).toBe(2)
       subscription.unsubscribe()
     })
+
+    describe('imports', () => {
+      const importArg = (dryRun: boolean) => ({
+        id: 'a',
+        importReadingsRequest: {
+          series: [],
+          permittedPowerKw: 11,
+          conflictPolicy: 'overwrite' as const,
+          dryRun,
+        },
+      })
+      const importAnswer = (dryRun: boolean) => ({
+        dryRun,
+        newReadings: 0,
+        identicalReadings: 0,
+        differingReadings: 0,
+        differingManualReadings: 0,
+        writtenReadings: 0,
+        samples: [],
+        permittedPowerChange: { fromKw: null, toKw: 11 },
+      })
+      // A pause long enough for a refetch the rule would wrongly cause to have started.
+      const pause = () => new Promise((resolve) => setTimeout(resolve, 100))
+
+      it('refetches the list after a committed import: it may have changed the permitted power', async () => {
+        const requests = listAnswers([[first], [{ ...first, permittedPowerKw: 11 }]])
+        server.use(
+          http.post(`${objectsUrl}/a/imports`, () => HttpResponse.json(importAnswer(false))),
+        )
+        const store = signedInStore()
+        const subscription = store.dispatch(api.endpoints.listConsumptionObjects.initiate())
+        await subscription
+
+        await store.dispatch(api.endpoints.importConsumptionReadings.initiate(importArg(false)))
+
+        await vi.waitFor(() => {
+          expect(api.endpoints.listConsumptionObjects.select()(store.getState()).data).toEqual([
+            { ...first, permittedPowerKw: 11 },
+          ])
+        })
+        expect(requests()).toBe(2)
+        subscription.unsubscribe()
+      })
+
+      it('leaves the list alone after a dry run', async () => {
+        const requests = listAnswers([[first], [second]])
+        server.use(
+          http.post(`${objectsUrl}/a/imports`, () => HttpResponse.json(importAnswer(true))),
+        )
+        const store = signedInStore()
+        const subscription = store.dispatch(api.endpoints.listConsumptionObjects.initiate())
+        await subscription
+
+        await store.dispatch(api.endpoints.importConsumptionReadings.initiate(importArg(true)))
+        await pause()
+
+        expect(requests()).toBe(1)
+        expect(api.endpoints.listConsumptionObjects.select()(store.getState()).data).toEqual([
+          first,
+        ])
+        subscription.unsubscribe()
+      })
+
+      it.each([404, 500])(
+        'leaves the list alone after a committed import that answers %i',
+        async (status) => {
+          const requests = listAnswers([[first], [second]])
+          server.use(http.post(`${objectsUrl}/a/imports`, () => new HttpResponse(null, { status })))
+          const store = signedInStore()
+          const subscription = store.dispatch(api.endpoints.listConsumptionObjects.initiate())
+          await subscription
+
+          await store.dispatch(api.endpoints.importConsumptionReadings.initiate(importArg(false)))
+          await pause()
+
+          expect(requests()).toBe(1)
+          subscription.unsubscribe()
+        },
+      )
+
+      it('leaves the list alone after a dry run that answers 500', async () => {
+        const requests = listAnswers([[first], [second]])
+        server.use(
+          http.post(`${objectsUrl}/a/imports`, () => new HttpResponse(null, { status: 500 })),
+        )
+        const store = signedInStore()
+        const subscription = store.dispatch(api.endpoints.listConsumptionObjects.initiate())
+        await subscription
+
+        await store.dispatch(api.endpoints.importConsumptionReadings.initiate(importArg(true)))
+        await pause()
+
+        expect(requests()).toBe(1)
+        subscription.unsubscribe()
+      })
+    })
   })
 
   describe('retry-after on errors', () => {

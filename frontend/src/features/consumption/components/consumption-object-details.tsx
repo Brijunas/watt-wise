@@ -6,24 +6,37 @@ import Typography from '@mui/material/Typography'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import type { ConsumptionObjectResponse } from '@wattwise/api-client'
+import type { ConsumptionObjectResponse, PermittedPowerChangeResponse } from '@wattwise/api-client'
 import { paths } from '@/config/routes'
 import usePermittedPowerText from '../hooks/use-permitted-power-text'
 import ConsumptionObjectFormDialog from './consumption-object-form-dialog'
 import DeleteConsumptionObjectDialog from './delete-consumption-object-dialog'
+import ImportedNotice from './imported-notice'
 import PageHeading from './page-heading'
 
 export interface ConsumptionObjectDetailsProps {
   object: ConsumptionObjectResponse
   /** The page was opened by the create dialog: the heading takes the focus. */
   focusHeading: boolean
+  /** The readings an import just saved, for its notice. */
+  imported: number | undefined
+  /** The permitted power that import changed. */
+  importedPowerChange: PermittedPowerChangeResponse | undefined
+  /** That import wrote nothing because it kept the differing stored readings. */
+  importedKeptStored: boolean
 }
 
 type Dialogs = 'edit' | 'delete' | null
 
 // One object's page: its permitted power, the Import link (the page's one primary button), Edit
 // and Delete in dialogs, and the readings region (the readings list arrives with S7.8).
-const ConsumptionObjectDetails = ({ object, focusHeading }: ConsumptionObjectDetailsProps) => {
+const ConsumptionObjectDetails = ({
+  object,
+  focusHeading,
+  imported,
+  importedPowerChange,
+  importedKeptStored,
+}: ConsumptionObjectDetailsProps) => {
   const { t } = useTranslation('consumption')
   const navigate = useNavigate()
   const readingsHeadingId = useId()
@@ -36,7 +49,12 @@ const ConsumptionObjectDetails = ({ object, focusHeading }: ConsumptionObjectDet
 
   return (
     <Stack spacing={3}>
-      <PageHeading focusOnMount={focusHeading}>{object.name}</PageHeading>
+      <PageHeading focusOnMount={focusHeading || imported !== undefined}>{object.name}</PageHeading>
+      <ImportedNotice
+        count={imported}
+        powerChange={importedPowerChange}
+        keptStored={importedKeptStored}
+      />
       <Card>
         <CardContent>
           <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
