@@ -10,9 +10,9 @@ import { useResetPasswordMutation } from '@wattwise/api-client'
 import { errorCode } from '@wattwise/core'
 import { AccountPage, FormPasswordField, useErrorText, useMounted } from '@wattwise/ui'
 import { paths } from '@/config/routes'
+import applyFieldErrors from '@/utils/apply-field-errors'
 import { resetPasswordSchema } from '../schemas/reset-password-schema'
 import type { ResetPasswordInput, ResetPasswordValues } from '../schemas/reset-password-schema'
-import applyFieldErrors from '../utils/apply-field-errors'
 
 /** `id` and `token` come from the email link's query; a missing one makes the link invalid. */
 const ResetPasswordForm = ({

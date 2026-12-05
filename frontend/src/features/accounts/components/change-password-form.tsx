@@ -8,9 +8,9 @@ import { useTranslation } from 'react-i18next'
 import { useChangePasswordMutation } from '@wattwise/api-client'
 import { encodeValidationMessage, errorCode } from '@wattwise/core'
 import { AccountPage, FormPasswordField, useErrorText, useMounted } from '@wattwise/ui'
+import applyFieldErrors from '@/utils/apply-field-errors'
 import { changePasswordSchema } from '../schemas/change-password-schema'
 import type { ChangePasswordInput, ChangePasswordValues } from '../schemas/change-password-schema'
-import applyFieldErrors from '../utils/apply-field-errors'
 
 const ChangePasswordForm = () => {
   const { t } = useTranslation('accounts')

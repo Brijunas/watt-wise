@@ -204,12 +204,12 @@ const pages: Page[] = [
     contained: 0,
   },
   {
-    name: 'placeholder',
-    path: '/placeholder',
+    name: 'consumption',
+    path: '/consumption',
     session: 'signedIn',
-    title: { en: 'Placeholder', lt: 'Pavyzdys' },
-    ready: readyNone,
-    contained: 0,
+    title: { en: 'Consumption', lt: 'Suvartojimas' },
+    ready: { en: button('Add object'), lt: button('Pridėti objektą') },
+    contained: 1,
   },
   {
     name: 'not found',

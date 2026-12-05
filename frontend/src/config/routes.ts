@@ -1,6 +1,11 @@
 export const paths = {
   home: '/',
-  placeholder: '/placeholder',
+  consumption: '/consumption',
+  consumptionObject: (id: string) => `/consumption/${encodeURIComponent(id)}`,
+  consumptionImport: (id: string) => `/consumption/${encodeURIComponent(id)}/import`,
+  // The route patterns of the two object pages, for the router.
+  consumptionObjectPattern: '/consumption/:id',
+  consumptionImportPattern: '/consumption/:id/import',
   about: '/about',
   signUp: '/sign-up',
   checkEmail: '/check-email',

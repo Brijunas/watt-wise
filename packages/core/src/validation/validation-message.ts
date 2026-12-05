@@ -19,6 +19,11 @@ const keys: Record<ValidationKey, true> = {
   'password.symbol': true,
   invalid: true,
   invalidCurrentPassword: true,
+  tooLong: true,
+  nameTaken: true,
+  number: true,
+  maxDecimals: true,
+  positive: true,
 }
 
 const separator = '|'

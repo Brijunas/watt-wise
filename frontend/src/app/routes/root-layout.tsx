@@ -1,5 +1,5 @@
+import ElectricMeterIcon from '@mui/icons-material/ElectricMeterRounded'
 import InfoIcon from '@mui/icons-material/InfoRounded'
-import WidgetsIcon from '@mui/icons-material/WidgetsRounded'
 import HomeIcon from '@mui/icons-material/HomeRounded'
 import { useTranslation } from 'react-i18next'
 import { Link, matchPath, Outlet, useLocation } from 'react-router'
@@ -15,10 +15,10 @@ const RootLayout = () => {
   const items: readonly AppShellNavItem[] = [
     { key: 'home', label: t('nav.home'), icon: <HomeIcon />, to: paths.home },
     {
-      key: 'placeholder',
-      label: t('nav.placeholder'),
-      icon: <WidgetsIcon />,
-      to: paths.placeholder,
+      key: 'consumption',
+      label: t('nav.consumption'),
+      icon: <ElectricMeterIcon />,
+      to: paths.consumption,
     },
     { key: 'about', label: t('nav.about'), icon: <InfoIcon />, to: paths.about },
   ]

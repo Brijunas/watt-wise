@@ -232,6 +232,124 @@ describe('api', () => {
       expect(store.getState().session).toMatchObject({ status: 'signedIn', accessToken: 'token-1' })
     })
   })
+  describe('consumption objects', () => {
+    const objectsUrl = 'http://api.test/api/v1/consumption-objects'
+    const listAnswers = (answers: unknown[][]) => {
+      let requests = 0
+      server.use(
+        http.get(objectsUrl, () => {
+          const answer = answers[Math.min(requests, answers.length - 1)]
+          requests += 1
+          return HttpResponse.json(answer)
+        }),
+      )
+      return () => requests
+    }
+    const first = { id: 'a', name: 'Namas', permittedPowerKw: null }
+    const second = { id: 'b', name: 'Garažas', permittedPowerKw: 7.5 }
+
+    it('refetches the list after a create', async () => {
+      const requests = listAnswers([[first], [first, second]])
+      server.use(http.post(objectsUrl, () => HttpResponse.json(second, { status: 201 })))
+      const store = signedInStore()
+      const subscription = store.dispatch(api.endpoints.listConsumptionObjects.initiate())
+      await subscription
+
+      await store.dispatch(
+        api.endpoints.createConsumptionObject.initiate({
+          body: { name: 'Garažas', permittedPowerKw: 7.5 },
+        }),
+      )
+
+      await vi.waitFor(() => {
+        expect(api.endpoints.listConsumptionObjects.select()(store.getState()).data).toEqual([
+          first,
+          second,
+        ])
+      })
+      expect(requests()).toBe(2)
+      subscription.unsubscribe()
+    })
+
+    it('refetches the list after an update', async () => {
+      const requests = listAnswers([[first], [{ ...first, name: 'Naujas' }]])
+      server.use(http.put(`${objectsUrl}/a`, () => HttpResponse.json({ ...first, name: 'Naujas' })))
+      const store = signedInStore()
+      const subscription = store.dispatch(api.endpoints.listConsumptionObjects.initiate())
+      await subscription
+
+      await store.dispatch(
+        api.endpoints.updateConsumptionObject.initiate({
+          id: 'a',
+          body: { name: 'Naujas', permittedPowerKw: null },
+        }),
+      )
+
+      await vi.waitFor(() => {
+        expect(api.endpoints.listConsumptionObjects.select()(store.getState()).data).toEqual([
+          { ...first, name: 'Naujas' },
+        ])
+      })
+      expect(requests()).toBe(2)
+      subscription.unsubscribe()
+    })
+
+    it('refetches the list after a delete', async () => {
+      const requests = listAnswers([[first], []])
+      server.use(http.delete(`${objectsUrl}/a`, () => new HttpResponse(null, { status: 204 })))
+      const store = signedInStore()
+      const subscription = store.dispatch(api.endpoints.listConsumptionObjects.initiate())
+      await subscription
+
+      await store.dispatch(api.endpoints.deleteConsumptionObject.initiate({ id: 'a' }))
+
+      await vi.waitFor(() => {
+        expect(api.endpoints.listConsumptionObjects.select()(store.getState()).data).toEqual([])
+      })
+      expect(requests()).toBe(2)
+      subscription.unsubscribe()
+    })
+
+    // The pages rely on this: a 404 or a failure of a write still reads the list again, which is
+    // how a page learns that the object is gone.
+    it.each([404, 500])('refetches the list after an update that answers %i', async (status) => {
+      const requests = listAnswers([[first], []])
+      server.use(http.put(`${objectsUrl}/a`, () => new HttpResponse(null, { status })))
+      const store = signedInStore()
+      const subscription = store.dispatch(api.endpoints.listConsumptionObjects.initiate())
+      await subscription
+
+      await store.dispatch(
+        api.endpoints.updateConsumptionObject.initiate({
+          id: 'a',
+          body: { name: 'Naujas', permittedPowerKw: null },
+        }),
+      )
+
+      await vi.waitFor(() => {
+        expect(api.endpoints.listConsumptionObjects.select()(store.getState()).data).toEqual([])
+      })
+      expect(requests()).toBe(2)
+      subscription.unsubscribe()
+    })
+
+    it.each([404, 500])('refetches the list after a delete that answers %i', async (status) => {
+      const requests = listAnswers([[first], []])
+      server.use(http.delete(`${objectsUrl}/a`, () => new HttpResponse(null, { status })))
+      const store = signedInStore()
+      const subscription = store.dispatch(api.endpoints.listConsumptionObjects.initiate())
+      await subscription
+
+      await store.dispatch(api.endpoints.deleteConsumptionObject.initiate({ id: 'a' }))
+
+      await vi.waitFor(() => {
+        expect(api.endpoints.listConsumptionObjects.select()(store.getState()).data).toEqual([])
+      })
+      expect(requests()).toBe(2)
+      subscription.unsubscribe()
+    })
+  })
+
   describe('retry-after on errors', () => {
     const signInArg = { body: { email: 'a@b.test', password: 'x' } }
     const lockedOut = (retryAfter?: string) =>

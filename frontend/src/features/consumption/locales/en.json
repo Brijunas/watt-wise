@@ -1,0 +1,44 @@
+{
+  "title": "Consumption",
+  "add": "Add object",
+  "retry": "Try again",
+  "empty": "You have no consumption objects yet. Add one to import its readings from ESO.",
+  "deleted": "“{{name}}” was deleted.",
+  "permittedPower": {
+    "line": "Permitted power: {{value}}",
+    "value": "{{value}} kW",
+    "notSet": "Not set"
+  },
+  "object": {
+    "import": "Import readings",
+    "edit": "Edit",
+    "delete": "Delete",
+    "readings": "Readings",
+    "readingsPlaceholder": "Your readings will appear here after an import."
+  },
+  "notFound": {
+    "title": "Object not found",
+    "message": "This object does not exist or was deleted.",
+    "back": "Back to consumption"
+  },
+  "form": {
+    "createTitle": "Add a consumption object",
+    "editTitle": "Edit “{{name}}”",
+    "name": "Name",
+    "power": "Permitted power, kW (optional)",
+    "create": "Add",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "delete": {
+    "title": "Delete “{{name}}”?",
+    "body": "Its readings are deleted too. This can't be undone.",
+    "cancel": "Cancel",
+    "confirm": "Delete"
+  },
+  "import": {
+    "title": "Import readings",
+    "soon": "The import arrives soon.",
+    "back": "Back to “{{name}}”"
+  }
+}

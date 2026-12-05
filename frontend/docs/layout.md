@@ -31,9 +31,15 @@ The app bar is 56px tall under 600 (also in landscape) and 64px from 600, with 4
 
 The logo links to the home page (`/`). The side column sits 24px from the page; the rail's labels use the caption size and may wrap. At 200% text a long Lithuanian bottom-bar label may break mid-word, but it stays inside the bar, which grows. The Settings list and About's data sit in a Card, and About shows `PageLoading` while it loads.
 
+The frontend's destinations are Home, Consumption (`ElectricMeterRounded`) and About. Consumption needs a session: a visitor who opens it goes to sign-in and back.
+
 The admin's app bar shows the same logo lockup followed by a small "Admin" chip (`surface2`, `text.secondary`, translated), also on its minimal bar; the mark is untouched. The current item's indicator uses the gradient. Focused content keeps clear of the fixed bars (`scroll-padding`). The theme button opens a menu (Light, Dark, Follow device); the frontend's account menu holds Settings (a page linking to change password and devices) and Sign out at every width and the language below 600px, and for a visitor sign in and sign up; the admin's account menu holds Sign out and the language below 600px.
 
 **Signed-out pages** (sign-up, check email, confirm email, resend confirmation, sign-in, forgot and reset password, the admin's sign-in and no-access) have a minimal app bar (logo, glow switch, theme menu, language) with no account menu (the sign-in and sign-up forms link to each other), no bottom bar, rail or drawer, and centred content. The visitor menu (Sign in, Sign up) stays only on public pages that use the full shell, such as About.
+
+## Consumption pages
+
+`/consumption` lists the account's objects as clickable cards, sorted by the current language's collator (numeric, stable; the API returns creation order), with Add object; `/consumption/:id` is one object's page: its permitted power, Import (the region's primary button), Edit and Delete, and the readings region (S7.8). The create/edit form is a Dialog, full screen under 600px; the delete confirmation is a Dialog at every width with the focus on Cancel. After create, focus goes to the new page's heading; after delete, to the list's heading with a status notice.
 
 ## Comparison results
 
