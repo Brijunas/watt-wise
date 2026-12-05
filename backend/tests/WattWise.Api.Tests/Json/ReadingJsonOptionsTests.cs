@@ -8,12 +8,12 @@ using WattWise.Domain.Consumption;
 
 namespace WattWise.Api.Tests.Json;
 
-public class ImportJsonOptionsTests
+public class ReadingJsonOptionsTests
 {
     private const string Base =
         """{"series":[{"energyType":"P+","resolutionMinutes":15,"startUtc":"2026-01-01T00:00:00Z","values":[1.5,null],"estimated":[0]}],"conflictPolicy":"overwrite","dryRun":false}""";
 
-    private static ImportReadingsRequest? Read(string body) => JsonSerializer.Deserialize<ImportReadingsRequest>(body, ImportJsonOptions.Instance);
+    private static ImportReadingsRequest? Read(string body) => JsonSerializer.Deserialize<ImportReadingsRequest>(body, ReadingJsonOptions.Instance);
 
     private static string Describe(ImportReadingsRequest request)
     {
@@ -148,7 +148,7 @@ public class ImportJsonOptionsTests
             (Read(Body(ImportBounds.MaxSlots))!.Series[0].Estimated.Length, Record.Exception(() => Read(Body(ImportBounds.MaxSlots + 1))) is JsonException));
     }
 
-    // characterization: backend/docs/features/consumption.md:130 (instants are written ISO 8601 with +00:00)
+    // characterization: backend/docs/features/consumption-api.md:85 (instants are written ISO 8601 with +00:00)
     [Fact]
     public void A_request_is_written_with_the_wire_names_and_values()
     {
@@ -160,10 +160,10 @@ public class ImportJsonOptionsTests
 
         Assert.Equal(
             """{"series":[{"energyType":"P-","resolutionMinutes":60,"startUtc":"2026-01-01T00:00:00+00:00","values":[1.5,null],"estimated":[0]}],"conflictPolicy":"fillMissing","dryRun":true,"permittedPowerKw":7.5}""",
-            JsonSerializer.Serialize(request, ImportJsonOptions.Instance));
+            JsonSerializer.Serialize(request, ReadingJsonOptions.Instance));
     }
 
-    // characterization: backend/docs/features/consumption.md:130 (instants are written ISO 8601 with +00:00)
+    // characterization: backend/docs/features/consumption-api.md:85 (instants are written ISO 8601 with +00:00)
     [Fact]
     public void An_overwrite_policy_and_a_P_plus_series_are_written_by_their_codes()
     {
@@ -176,7 +176,7 @@ public class ImportJsonOptionsTests
         Assert.Equal(
             """{"series":[{"energyType":"P+","resolutionMinutes":15,"startUtc":"2026-01-01T00:00:00+00:00","values":[2],"estimated":[]}],"conflictPolicy":"overwrite","dryRun":false,"permittedPowerKw":7.5}""",
             // The default encoder escapes the plus sign as a six-character JSON escape; a reader decodes it back to P+.
-            JsonSerializer.Serialize(request, ImportJsonOptions.Instance).Replace("\\u002B", "+", StringComparison.Ordinal));
+            JsonSerializer.Serialize(request, ReadingJsonOptions.Instance).Replace("\\u002B", "+", StringComparison.Ordinal));
     }
 
     [Fact]

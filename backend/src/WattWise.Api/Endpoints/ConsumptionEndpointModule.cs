@@ -1,9 +1,9 @@
 using System.Security.Claims;
-using System.Text.Json;
 
 using Mediator;
 
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 
 using NodaTime;
 
@@ -45,6 +45,163 @@ public sealed class ConsumptionEndpointModule : IEndpointModule
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status415UnsupportedMediaType);
+
+        // The query values are bound as text, so the validators report a bad one as a field message, not the framework as a bare 400.
+        objects.MapGet("/{id:guid}/readings", ListReadings)
+            .WithName("ListConsumptionReadings")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        objects.MapPost("/{id:guid}/readings", AddReading)
+            .WithName("AddConsumptionReading")
+            .Accepts<AddReadingRequest>("application/json")
+            .Produces<AddReadingResponse>(StatusCodes.Status201Created)
+            .Produces<AddReadingResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status415UnsupportedMediaType);
+        objects.MapPut("/{id:guid}/readings", EditReading)
+            .WithName("EditConsumptionReading")
+            .Accepts<EditReadingRequest>("application/json")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status415UnsupportedMediaType);
+        objects.MapDelete("/{id:guid}/readings", DeleteReading)
+            .WithName("DeleteConsumptionReading")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        objects.MapDelete("/{id:guid}/readings/range", DeleteReadingRange)
+            .WithName("DeleteConsumptionReadingRange")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+
+    private static async Task<Results<Ok<ReadingsPageResponse>, ProblemHttpResult, ValidationProblem>> ListReadings(
+        Guid id,
+        [FromQuery(Name = "energyType")] string? energyType,
+        [FromQuery(Name = "from")] string? fromDate,
+        [FromQuery(Name = "to")] string? toDate,
+        [FromQuery(Name = "cursor")] string? cursor,
+        ClaimsPrincipal user,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        if (!AccessTokenClaims.TryGetAccountId(user, out Guid accountId))
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        Application.Results.Result<ReadingsPage> result = await sender.Send(
+            new ListReadingsQuery(accountId, id, energyType, fromDate, toDate, cursor), cancellationToken);
+        return result.ToHttpResult(page => TypedResults.Ok(new ReadingsPageResponse(
+            [.. page.Readings.Select(ToResponse)],
+            page.NextCursor,
+            page.TotalReadings,
+            page.FirstStartUtc?.ToDateTimeOffset(),
+            page.LastStartUtc?.ToDateTimeOffset())));
+    }
+
+    // 201 for a reading added, 200 for one replaced or left alone; TypedResults.Json takes the status at run time and writes no Location.
+    private static async Task<Results<JsonHttpResult<AddReadingResponse>, ProblemHttpResult, ValidationProblem>> AddReading(
+        Guid id, HttpRequest httpRequest, ClaimsPrincipal user, ISender sender, CancellationToken cancellationToken)
+    {
+        if (!AccessTokenClaims.TryGetAccountId(user, out Guid accountId))
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        if (!httpRequest.HasJsonContentType())
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, detail: "The body must be application/json.");
+        }
+
+        AddReadingRequest? request = await ReadingBody.ReadAsync<AddReadingRequest>(httpRequest, cancellationToken);
+        if (request is null)
+        {
+            return BadReadingBody();
+        }
+
+        AddReadingCommand command = new(
+            accountId, id, request.EnergyType, Instant.FromDateTimeOffset(request.StartUtc), request.ResolutionMinutes, request.Kwh, request.ConflictPolicy);
+        Application.Results.Result<AddedReading> result = await sender.Send(command, cancellationToken);
+        return result.ToHttpResult(added => TypedResults.Json(
+            new AddReadingResponse(added.Outcome, added.Reading is null ? null : ToResponse(added.Reading)),
+            statusCode: added.Outcome == ManualReadingOutcome.Added ? StatusCodes.Status201Created : StatusCodes.Status200OK));
+    }
+
+    private static async Task<Results<Ok<ReadingResponse>, ProblemHttpResult, ValidationProblem>> EditReading(
+        Guid id, HttpRequest httpRequest, ClaimsPrincipal user, ISender sender, CancellationToken cancellationToken)
+    {
+        if (!AccessTokenClaims.TryGetAccountId(user, out Guid accountId))
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        if (!httpRequest.HasJsonContentType())
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, detail: "The body must be application/json.");
+        }
+
+        EditReadingRequest? request = await ReadingBody.ReadAsync<EditReadingRequest>(httpRequest, cancellationToken);
+        if (request is null)
+        {
+            return BadReadingBody();
+        }
+
+        Application.Results.Result<ReadingSummary> result = await sender.Send(
+            new EditReadingCommand(accountId, id, request.EnergyType, Instant.FromDateTimeOffset(request.StartUtc), request.Kwh), cancellationToken);
+        return result.ToHttpResult(reading => TypedResults.Ok(ToResponse(reading)));
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult, ValidationProblem>> DeleteReading(
+        Guid id,
+        [FromQuery(Name = "energyType")] string? energyType,
+        [FromQuery(Name = "startUtc")] string? startUtc,
+        ClaimsPrincipal user,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        if (!AccessTokenClaims.TryGetAccountId(user, out Guid accountId))
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        Application.Results.Result<Unit> result = await sender.Send(
+            new DeleteReadingCommand(accountId, id, energyType, startUtc), cancellationToken);
+        return result.ToHttpResult(_ => TypedResults.NoContent());
+    }
+
+    private static async Task<Results<Ok<DeleteReadingRangeResponse>, ProblemHttpResult, ValidationProblem>> DeleteReadingRange(
+        Guid id,
+        [FromQuery(Name = "energyType")] string? energyType,
+        [FromQuery(Name = "from")] string? fromDate,
+        [FromQuery(Name = "to")] string? toDate,
+        ClaimsPrincipal user,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        if (!AccessTokenClaims.TryGetAccountId(user, out Guid accountId))
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        Application.Results.Result<int> result = await sender.Send(
+            new DeleteReadingRangeCommand(accountId, id, energyType, fromDate, toDate), cancellationToken);
+        return result.ToHttpResult(deleted => TypedResults.Ok(new DeleteReadingRangeResponse(deleted)));
+    }
+
+    private static ProblemHttpResult BadReadingBody()
+    {
+        return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, detail: "The body is not a valid reading.");
+    }
+
+    private static ReadingResponse ToResponse(ReadingSummary reading)
+    {
+        return new ReadingResponse(reading.StartUtc.ToDateTimeOffset(), reading.ResolutionMinutes, reading.Kwh, reading.Source, reading.Quality);
     }
 
     // The handler reads the body itself, so the strict JSON settings apply to this endpoint alone. A body that breaks them is a plain 400:
@@ -62,16 +219,7 @@ public sealed class ConsumptionEndpointModule : IEndpointModule
             return TypedResults.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, detail: "The body must be application/json.");
         }
 
-        ImportReadingsRequest? request;
-        try
-        {
-            request = await JsonSerializer.DeserializeAsync<ImportReadingsRequest>(httpRequest.Body, ImportJsonOptions.Instance, cancellationToken);
-        }
-        catch (JsonException)
-        {
-            return BadImportBody();
-        }
-
+        ImportReadingsRequest? request = await ReadingBody.ReadAsync<ImportReadingsRequest>(httpRequest, cancellationToken);
         if (request is null || request.Series.Any(series => series is null))
         {
             return BadImportBody();

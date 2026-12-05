@@ -102,6 +102,34 @@ public class OpenApiDocumentTests(ApiHostFixture fixture) : IClassFixture<ApiHos
     }
 
     [Fact]
+    public async Task The_add_reading_operation_declares_both_the_200_and_the_201_answer()
+    {
+        OpenApiDocument document = (await LoadAsync()).Document!;
+
+        Assert.Equal(
+            "200,201,400,401,404,415",
+            string.Join(',', document.Paths["/api/v1/consumption-objects/{id}/readings"].Operations![HttpMethod.Post].Responses!.Keys.Order(StringComparer.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData("GET", "/api/v1/consumption-objects/{id}/readings", "cursor:False:;energyType:True:P+,P-;from:True:;id:True:;to:True:")]
+    [InlineData("DELETE", "/api/v1/consumption-objects/{id}/readings", "energyType:True:P+,P-;id:True:;startUtc:True:")]
+    [InlineData("DELETE", "/api/v1/consumption-objects/{id}/readings/range", "energyType:True:P+,P-;from:True:;id:True:;to:True:")]
+    public async Task The_readings_query_operations_have_their_parameters_required_and_energyType_as_a_P_plus_or_P_minus_enum(string method, string path, string expected)
+    {
+        OpenApiDocument document = (await LoadAsync()).Document!;
+
+        IList<IOpenApiParameter> parameters = document.Paths[path].Operations![new HttpMethod(method)].Parameters!;
+
+        Assert.Equal(
+            expected,
+            string.Join(
+                ";",
+                parameters.OrderBy(parameter => parameter.Name, StringComparer.Ordinal).Select(parameter =>
+                    $"{parameter.Name}:{parameter.Required}:{string.Join(",", parameter.Schema?.Enum?.Select(value => value?.ToString()) ?? [])}")));
+    }
+
+    [Fact]
     public async Task Scalar_is_served_as_html_outside_production()
     {
         using HttpClient client = fixture.Factory.CreateClient();

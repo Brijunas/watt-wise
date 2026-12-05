@@ -1049,6 +1049,491 @@
           }
         ]
       }
+    },
+    "/api/v1/consumption-objects/{id}/readings": {
+      "get": {
+        "tags": [
+          "Consumption"
+        ],
+        "operationId": "ListConsumptionReadings",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "energyType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "P+",
+                "P-"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingsPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Consumption"
+        ],
+        "operationId": "AddConsumptionReading",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddReadingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddReadingResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddReadingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Consumption"
+        ],
+        "operationId": "EditConsumptionReading",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditReadingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Consumption"
+        ],
+        "operationId": "DeleteConsumptionReading",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "energyType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "P+",
+                "P-"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "startUtc",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/consumption-objects/{id}/readings/range": {
+      "delete": {
+        "tags": [
+          "Consumption"
+        ],
+        "operationId": "DeleteConsumptionReadingRange",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "energyType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "P+",
+                "P-"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteReadingRangeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1065,6 +1550,61 @@
           },
           "version": {
             "type": "string"
+          }
+        }
+      },
+      "AddReadingRequest": {
+        "required": [
+          "energyType",
+          "startUtc",
+          "resolutionMinutes",
+          "kwh",
+          "conflictPolicy"
+        ],
+        "type": "object",
+        "properties": {
+          "energyType": {
+            "$ref": "#/components/schemas/EnergyType"
+          },
+          "startUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolutionMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kwh": {
+            "type": "number",
+            "format": "double"
+          },
+          "conflictPolicy": {
+            "$ref": "#/components/schemas/ConflictPolicy"
+          }
+        }
+      },
+      "AddReadingResponse": {
+        "required": [
+          "outcome",
+          "reading"
+        ],
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/ManualReadingOutcome"
+          },
+          "reading": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ReadingResponse"
+              }
+            ]
           }
         }
       },
@@ -1146,6 +1686,39 @@
             "type": "number",
             "format": "double",
             "nullable": true
+          }
+        }
+      },
+      "DeleteReadingRangeResponse": {
+        "required": [
+          "deletedReadings"
+        ],
+        "type": "object",
+        "properties": {
+          "deletedReadings": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "EditReadingRequest": {
+        "required": [
+          "energyType",
+          "startUtc",
+          "kwh"
+        ],
+        "type": "object",
+        "properties": {
+          "energyType": {
+            "$ref": "#/components/schemas/EnergyType"
+          },
+          "startUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "kwh": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -1374,6 +1947,14 @@
           }
         }
       },
+      "ManualReadingOutcome": {
+        "enum": [
+          "added",
+          "replaced",
+          "unchanged"
+        ],
+        "type": "string"
+      },
       "Me": {
         "required": [
           "email",
@@ -1461,12 +2042,85 @@
           }
         }
       },
+      "ReadingQuality": {
+        "enum": [
+          "measured",
+          "estimated"
+        ],
+        "type": "string"
+      },
+      "ReadingResponse": {
+        "required": [
+          "startUtc",
+          "resolutionMinutes",
+          "kwh",
+          "source",
+          "quality"
+        ],
+        "type": "object",
+        "properties": {
+          "startUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolutionMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kwh": {
+            "type": "number",
+            "format": "double"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ReadingSource"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/ReadingQuality"
+          }
+        }
+      },
       "ReadingSource": {
         "enum": [
           "imported",
           "manual"
         ],
         "type": "string"
+      },
+      "ReadingsPageResponse": {
+        "required": [
+          "readings",
+          "nextCursor",
+          "totalReadings",
+          "firstStartUtc",
+          "lastStartUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "readings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadingResponse"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalReadings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "firstStartUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastStartUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
       },
       "RegisterRequest": {
         "required": [
