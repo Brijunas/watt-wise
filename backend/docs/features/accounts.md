@@ -162,6 +162,7 @@ The design (permissions in the token, the 15-minute window) is in [security.md](
 
 - **Settings.** `SmokeAccounts:UserEmail`, `UserPassword`, `AdminEmail` and `AdminPassword`, filled from the 1Password item `smoke-accounts` through the Cli's `.env.development`.
 - **Command.** For each account the Cli sends `SeedSmokeAccountCommand`; its handler asks `ISmokeAccounts.EnsureAsync` for the account, then sets the `Admin` role (the admin account has it, the user account does not) with the same `IAccountRoles` and `IAccountSessions` ports as the admin commands, in one `ITransactionRunner` transaction.
+- **Other users.** The local Playwright suite (S7.9) signs in as the user account too ([security.md](../../../docs/security.md#smoke-accounts)).
 - **A new account** has its email confirmed, language `en` and no lockout, and no email is sent.
 - **Changes only what differs.** An existing account is corrected to: confirmed email, the configured password, no lockout, the role above.
 

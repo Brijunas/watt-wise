@@ -9,7 +9,7 @@ engineStrict: true
 # No release-age delay: pnpm 11+ defaults to 1440 minutes (one day), so the explicit 0 must stay.
 minimumReleaseAge: 0
 
-# Versions shared by frontend and admin, listed in their package.json (and the root's vite) as "catalog:".
+# Versions for frontend and admin (some used by only one of them), listed in their package.json (and the root's vite) as "catalog:".
 catalog:
   react: ^19.3.1
   react-dom: ^19.3.1
@@ -41,6 +41,7 @@ catalog:
   workbox-window: ^7.4.1
   fast-check: ^4.11.0
   vitest-axe: ^0.1.0
+  '@playwright/test': ^1.65.2
 
 # unrs-resolver (used by eslint-import-resolver-typescript) ships its native binary as an
 # optional dependency; its postinstall script is only a fallback, so it doesn't run.

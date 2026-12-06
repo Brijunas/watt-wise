@@ -1,6 +1,7 @@
 // The expected result of every ESO fixture and corpus file, as plain data. It imports types only and
 // nothing Vite-specific, so a Playwright suite can import it too. `file` is relative to this folder.
-// Adding a file and its entry here adds a test in `parser/corpus.test.ts`.
+// Adding a file and its entry here adds a test in `parser/corpus.test.ts` and a case in the
+// Playwright suite `e2e/import-corpus.spec.ts`.
 import type { EsoErrorGroup, EsoFix } from '../../parser/types.ts'
 
 export interface SeriesExpect {

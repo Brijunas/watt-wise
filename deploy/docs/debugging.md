@@ -1,6 +1,19 @@
 # Debugging
 
-How debugging works against the Development stack ([development-stack.md](development-stack.md)). No IDE is required: the committed `.vscode/` is an optional convenience for VS Code, and [Other editors](#other-editors) says what the others need. Which config to start and how: "Debugging" in [development.md](../../docs/development.md#debugging). The configs are in `.vscode/launch.json`; `.vscode/extensions.json` recommends the C# extension (`ms-dotnettools.csharp`) and Command Variable (`rioj7.command-variable`).
+How debugging works against the Development stack ([development-stack.md](development-stack.md)). No IDE is required: the committed `.vscode/` is an optional convenience for VS Code, and [Other editors](#other-editors) says what the others need. Which config to start: [Starting a config](#starting-a-config). The configs are in `.vscode/launch.json`; `.vscode/extensions.json` recommends the C# extension (`ms-dotnettools.csharp`) and Command Variable (`rioj7.command-variable`).
+
+## Starting a config
+
+Everyday commands: "Debugging" in [development.md](../../docs/development.md#debugging). A .NET config attaches to the host that already runs in its container, it doesn't start one. Each starts the same way: the stack up (`up -d --wait`), Run and Debug, pick the config, F5.
+
+| Config              | What it does                                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Api (container)`   | Attaches to the Api host in `wattwise-development-api-1`; a `dotnet watch` restart ends the session.                                          |
+| `Jobs (container)`  | Attaches to the Jobs host in `wattwise-development-jobs-1`; a `dotnet watch` restart ends the session.                                        |
+| `Frontend (Chrome)` | Needs `deploy/.env` rendered by `mise run setup`. Opens a fresh Chrome profile on the frontend's URL from `deploy/.env`; sign in again there. |
+| `Admin (Chrome)`    | The same, on the admin's URL.                                                                                                                 |
+| `Frontend (Edge)`   | The same as `Frontend (Chrome)` in Edge. Untested.                                                                                            |
+| `Admin (Edge)`      | The same as `Admin (Chrome)` in Edge. Untested.                                                                                               |
 
 ## .NET
 
