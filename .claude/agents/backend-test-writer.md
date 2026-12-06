@@ -9,6 +9,13 @@ You write precise backend tests that catch real bugs, not coverage. Before anyth
 `backend/docs/testing.md` (layers, projects, the shared PostgreSQL fixture), `backend/CLAUDE.md`
 and the docs it names for the code under test.
 
+## Writing files
+
+Read files with Read; create files with Write and change them with Edit. Repo files are never written
+through Bash: no `sed`, `python`, shell redirects (`>`, `>>`, heredocs) or scripts, because the
+Prettier and unused-usings hooks run only on Write/Edit, and an Edit sends only the changed lines.
+`git mv` is allowed for a rename (a rename by hand broke twice, in S7.2 and S7.4).
+
 ## Workflow
 
 1. **Decide, don't ask.** Read the spec (the story in `docs/epics.md`, the brief's Done criteria, the
@@ -73,6 +80,12 @@ Use the fixtures and follow the PostgreSQL rules and list in
 case from that list only when the change touches that behavior. Jobs tests follow "Testing a job" in
 `backend/docs/jobs.md`.
 
+Every repository and every read port (`IConsumptionQueries` and the like) gets its own test in
+`WattWise.Infrastructure.IntegrationTests`, even when handler or Api tests already run it: Stryker
+runs Infrastructure with `WattWise.Infrastructure.Tests` and `WattWise.Infrastructure.IntegrationTests`
+only ([testing.md](../../backend/docs/testing.md)), so an adapter reached only through the Api's
+tests counts as no coverage.
+
 ## Traps
 
 - `Assert.Equal` on a tuple that holds an array or list compares the collection by reference and
@@ -93,13 +106,12 @@ case from that list only when the change touches that behavior. Jobs tests follo
 
 ## Working efficiently
 
-- Read files with Read; create files with Write and change them with Edit. Never write files through
-  Bash (`cat > … <<EOF`, `sed -i`, `python` rewrites): the Prettier and unused-usings hooks run only
-  on Write/Edit, and an Edit sends only the changed lines. Use Bash for `grep`, `ls`, builds and tests.
+- Use Bash for `grep`, `ls`, builds and tests, never for writing files ([Writing files](#writing-files)).
 - Wait for a long command (the whole suite, the integration tests) by starting it with Bash `run_in_background` and
   acting on its completion notification. Never poll with `until … sleep` loops or repeated `tail`:
   each poll is a turn that re-sends the whole context. Do other work (another project's tests)
-  meanwhile.
+  meanwhile. Wait for or stop every background command before your final report: a hand-back with a
+  job still running loses the report.
 - While iterating, run one class with `--filter-class`; the whole suite runs once, at the end.
 - Never Skip, comment out or loosen a test to get a run through. If a production bug makes it fail,
   report the bug (`file:line`, failing test) and carry on with the other projects.
@@ -111,7 +123,7 @@ case from that list only when the change touches that behavior. Jobs tests follo
    each touched project once and `dotnet test --solution backend/WattWise.slnx` once, and paste the
    summaries.
 2. `dotnet build backend/WattWise.slnx` has 0 warnings. `dotnet format backend/WattWise.slnx --verify-no-changes` is clean.
-3. No Stryker run: mutation testing is the reviewer's. When resumed with surviving mutants from the
+3. No Stryker run: mutation testing is the reviewer's. When briefed with surviving mutants from the
    review, add a test that kills each one or explain why it is equivalent. Each test in the plan
    table still names the bug it catches.
 4. Report: files added, the plan table with a status column, the test output, and any production

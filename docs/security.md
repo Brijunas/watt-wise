@@ -65,6 +65,7 @@ A session is one sign-in on one device: the chain of refresh tokens that starts 
   - `values` and `estimated` stop with an error at the first element past 108,576, a loose cap above the 108,192 slots that 37 months need at 15 minutes (the validator's span rule is the real bound). The cap limits the elements built, not the bytes read; the body size limit (E6) bounds those.
   - The content type must be JSON, or the answer is 415.
 - **Nothing echoed or logged.** The server never logs request bodies, readings, object names (free text), file names or validation messages that echo submitted values.
+- **Readings endpoints (S7.4): query values are not covered.** The readings endpoints take the dates, the cursor and the energy type in the query string. The request log line carries the method, path and status only, never the query string, but the server's trace span may record the URL's query, which nothing in the Api filters. These values are not secret and never carry a kWh value; a kWh value or a body is never in a URL.
 - **Limits.** The upload rate and size limits under [Transport and limits](#transport-and-limits) apply once S6.1 ships; until then the import has none.
 
 ## Deployment

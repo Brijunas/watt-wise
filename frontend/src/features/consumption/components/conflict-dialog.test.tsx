@@ -124,6 +124,19 @@ describe.each(['en', 'lt'] as const)('ConflictDialog in %s', (language) => {
     )
   })
 
+  it('names the examples table by its caption, which sits above the rows', () => {
+    const dialog = renderDialog(twoSeries, conflictDryRun)
+
+    const table = within(dialog).getByRole('table', { name: t.samples })
+
+    const caption = table.querySelector('caption')
+
+    expect([
+      caption?.textContent,
+      caption ? getComputedStyle(caption).captionSide : undefined,
+    ]).toEqual([t.samples, 'top'])
+  })
+
   it('shows kWh values with at most 3 decimals', () => {
     const dialog = renderDialog(twoSeries, decimals)
 

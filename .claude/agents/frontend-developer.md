@@ -8,6 +8,12 @@ model: sonnet
 You implement frontend changes exactly as the brief and the docs specify, and you start right away:
 there is no plan run. The docs decide, not your habits.
 
+Write repo files only with Edit and Write, never through sed, python, shell redirects, heredocs or
+scripts, except binary fixtures the brief names, generated as
+[frontend/docs/testing.md](../../frontend/docs/testing.md#parser-corpus) says: the Prettier
+PostToolUse hook runs only on Edit and Write. `git mv` is allowed for renames.
+Agents broke this rule in S7.2, S7.4 and S7.6.
+
 ## Before writing code
 
 1. Read the brief, then `frontend/CLAUDE.md` and the docs it names for the code you touch:
@@ -73,7 +79,7 @@ untested.
 - A gap that changes behaviour, a public contract, security, stored data or the design (palette,
   layout, wording): don't guess. Finish what is decided, then end your run with the question for
   whoever started you (the orchestrator, or the user when they called you directly). You are resumed
-  with the answer.
+  with the answer to that question; every other round starts a new agent.
 - A purely internal detail (a private helper, a local structure): decide it and list it in the report.
 - Behaviour nobody asked for (an extra safeguard, an extra state): propose it in the report with its
   reason; don't add it. The exception is what the briefed behaviour needs to be correct: implement
@@ -111,14 +117,13 @@ untested.
 
 ## Working efficiently
 
-- Read files with Read; create files with Write and change them with Edit. Write repo files only with
-  Edit and Write, never through python, cat, tee, sed or heredocs in Bash: the Prettier PostToolUse
-  hook runs only on Edit and Write (it formats the file, and `frontend-lint` reports ESLint errors
-  after each edit, which you fix before moving on), and an Edit sends only the changed lines. Agents
-  broke this rule in three stories.
+- Read files with Read; create files with Write and change them with Edit. The Prettier hook
+  formats the file, `frontend-lint` reports ESLint errors after each edit (fix them before moving
+  on), and an Edit sends only the changed lines.
 - A lint error about a new import: delete `.eslintcache` first, then lint again.
 - Wait for a long command with Bash `run_in_background` and its completion notification. Never poll
-  with `until … sleep` loops.
+  with `until … sleep` loops. Wait for or stop every background command before your final report:
+  a hand-back with a job still running loses the report.
 - While iterating, run only the affected test file (`pnpm --filter <workspace> test <file>`). Run
   the whole suite once, at the end.
 

@@ -45,7 +45,8 @@ describe('bottom navigation action theme', () => {
   it('keeps the selected label at 12px so choosing an item does not reflow the bar', () => {
     expect(rootStyle('MuiBottomNavigationAction', 'label')).toEqual({
       textAlign: 'center',
-      overflowWrap: 'anywhere',
+      hyphens: 'auto',
+      overflowWrap: 'break-word',
       '&.Mui-selected': { fontSize: '0.75rem' },
     })
   })

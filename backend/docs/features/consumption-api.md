@@ -30,6 +30,9 @@ S7.2. Bodies are `{name, permittedPowerKw}` (`permittedPowerKw` a number or `nul
 
 Deleting an account deletes its objects through the foreign key's cascade.
 
+- **No creation time is stored.** The object has no `created_at` column, so the list's creation order is the id's: exact only to the millisecond of the version 7 GUID.
+- **A race with a delete is a 404.** An update, or a second delete, that loses to a delete of the same object (the save finds no row, `ConcurrencyConflictException`) answers `Consumption.ObjectNotFound`, like an object that never existed. The readings' writes lock the object's row first, so one that waits for the delete finds no object and answers the same.
+
 ## Import
 
 S7.3, `POST /consumption-objects/{id}/imports`. The handler reads the body itself under the strict JSON settings of [security.md](../../../docs/security.md#consumption-import); a body those reject (or `null`) is a 400 `General.BadRequest` with a fixed detail, a non-JSON content type is a 415, and a rule below that the validator checks is a 400 `Validation.Failed` with one message per field (`series[0].values`), never one per element and never repeating a value.
@@ -52,7 +55,7 @@ S7.3, `POST /consumption-objects/{id}/imports`. The handler reads the body itsel
 ```
 
 - **Required:** every member except `permittedPowerKw` (a number; `null` or missing leaves the object's power alone).
-- **`series`:** one or two, with distinct `energyType` (`"P+"` or `"P-"`). `resolutionMinutes` is 15 or 60.
+- **`series`:** one or two, with distinct `energyType` (`"P+"` or `"P-"`). `resolutionMinutes` is 15 or 60. A `null` element of `series` is a 400 `General.BadRequest` (the endpoint checks for it, since the strict settings don't reject null elements of a list); so is a `null` in `estimated`. Only `values` may hold `null`, as a slot with no reading. The browser's parser never builds either, so the page has no warning for them.
 - **`startUtc`:** written in UTC (`Z` or `+00:00`) and aligned to the resolution. It is the first slot's start; slot `i` starts at `startUtc + i × resolution`, the only time conversion the server makes. The Vilnius-to-UTC conversion, DST days included, is the browser's.
 - **`values`:** at least one, not all `null`, each at least 0, at most 3 decimals and at most 999999999.999. A `null` is a slot with no reading. The span (`values.length × resolution`) ends within 37 calendar months of `startUtc`, counted in UTC.
 - **`estimated`:** strictly ascending indexes into `values`, each of a slot that is not `null`; those readings get the quality `estimated`, the others `measured`.

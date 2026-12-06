@@ -178,6 +178,10 @@ describe('segmented RadioGroup row', () => {
     ])
   })
 
+  it('centres a wrapped pill label', () => {
+    expect(at(label(), '& .MuiFormControlLabel-label').textAlign).toBe('center')
+  })
+
   it('tints an unchecked pill 12% primary on hover, inside the hover media query only', () => {
     const outside = JSON.stringify(label(), (key, value) =>
       key === '@media (hover: hover) and (pointer: fine)' ? undefined : (value as unknown),

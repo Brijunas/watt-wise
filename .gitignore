@@ -47,8 +47,11 @@ frontend/e2e/test-results/
 frontend/e2e/playwright-report/
 
 # StrykerJS output
-reports/mutation/
+**/reports/mutation/
 .stryker-tmp/
+
+# Story sessions keep their plan here
+.claude/plans/
 
 # StrykerJS vitest-runner leftovers
 stryker-setup-*.js
