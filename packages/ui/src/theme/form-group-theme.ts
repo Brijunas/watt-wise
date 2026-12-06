@@ -21,21 +21,32 @@ export const formGroupTheme: ThemeOptions['components'] = {
             props: { row: true },
             style: {
               [`&.${radioGroupClasses.root}`]: {
-                display: 'inline-flex',
-                maxWidth: '100%',
-                flexWrap: 'nowrap',
+                // The track takes the width it is given, up to 32rem, and the pills split it equally
+                // (`flex: 1 1 0`). A content-sized track would split the sum of the labels' widths
+                // instead, so a long label wrapped with room to spare. The pills shrink first, their
+                // labels wrapping inside them: a pill's least width is its `min-width: auto`, the
+                // longest word of its label, so the pills go onto their own full-width rows only when
+                // a single word can't fit (320px at 200% text). It expects a stretched (full-width)
+                // FormControl parent: in a shrink-to-fit parent `width: 100%` falls back to the content
+                // width and the equal split wraps long labels again.
+                display: 'flex',
+                width: '100%',
+                maxWidth: '32rem',
+                flexWrap: 'wrap',
                 gap: theme.spacing(0.5),
                 padding: theme.spacing(0.5),
                 backgroundColor: theme.vars.palette.surface2,
-                borderRadius: theme.vars.shape.radius.chip,
+                // Concentric with the pills (their radius plus the track's padding): a full round
+                // for one row, and a rounded track with no oval or sticking-out corner for two.
+                borderRadius: `calc(${theme.spacing(5.5)} / 2 + ${theme.spacing(0.5)})`,
                 [`& .${formControlLabelClasses.root}`]: {
                   position: 'relative',
-                  flex: '1 1 auto',
+                  flex: '1 1 0',
                   justifyContent: 'center',
                   minHeight: theme.spacing(5.5),
                   margin: 0,
                   padding: theme.spacing(0, 2),
-                  borderRadius: theme.vars.shape.radius.chip,
+                  borderRadius: `calc(${theme.spacing(5.5)} / 2)`,
                   color: theme.vars.palette.text.secondary,
                   [`& .${formControlLabelClasses.label}`]: { fontWeight: 700 },
                   [`& .${radioClasses.root}`]: {

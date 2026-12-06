@@ -8,6 +8,18 @@ import { consumptionImportsUrl, namas2Id } from './mocks/handlers/consumption-ob
 import { server } from './mocks/server'
 import { renderRoutesAt } from './test-utils'
 
+/**
+ * The first polite region of the page: the import screen's own (it has one), and on the object
+ * page the import's notice, which sits above the readings region's own.
+ */
+export const firstStatus = (): HTMLElement => {
+  const [first] = screen.getAllByRole('status')
+  if (first === undefined) {
+    throw new Error('No status region')
+  }
+  return first
+}
+
 /** The dry run's answer when nothing stored differs from the file. */
 export const cleanDryRun: ImportReadingsResponse = {
   dryRun: true,

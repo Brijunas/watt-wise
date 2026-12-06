@@ -20,6 +20,7 @@ import {
   installImportsApi,
   pickFile,
   renderImport,
+  firstStatus,
 } from '@/testing/consumption-import'
 import { namas2Id } from '@/testing/mocks/handlers/consumption-objects'
 import { routes } from '../router'
@@ -44,7 +45,7 @@ const focusIsIn = async (element: HTMLElement) => {
   })
 }
 
-const status = () => screen.getByRole('status')
+const status = firstStatus
 
 const radio = (dialog: HTMLElement, name: string) =>
   within(dialog).getByRole<HTMLInputElement>('radio', { name })
@@ -235,7 +236,7 @@ describe.each(languages)('Import questions in %s', (language) => {
       const example =
         language === 'en'
           ? /^P\+, Jan 1, 2025, 12:00\sAM GMT\+2: earlier row 0\.5 kWh \(measured\), later row 0\.75 kWh \(estimated\)$/
-          : /^P\+, 2025-01-01 00:00\W+GMT\+2: ankstesnė eilutė 0,5 kWh \(išmatuotas\), vėlesnė eilutė 0,75 kWh \(įvertintas\)$/
+          : /^P\+, 2025-01-01 00:00 GMT\+2: ankstesnė eilutė 0,5 kWh \(išmatuotas\), vėlesnė eilutė 0,75 kWh \(įvertintas\)$/
       expect(within(dialog).getByText(example)).toBeTruthy()
       expect(radio(dialog, t.later).checked).toBe(true)
       expect(radio(dialog, t.earlier).checked).toBe(false)
@@ -283,7 +284,7 @@ describe.each(languages)('Import questions in %s', (language) => {
     }
     const times: Record<Language, RegExp[]> = {
       en: [/^Jan 1, 2025, 12:00\sAM GMT\+2$/, /^Jan 1, 2025, 2:00\sAM GMT\+2$/],
-      lt: [/^2025-01-01 00:00\W+GMT\+2$/, /^2025-01-01 02:00\W+GMT\+2$/],
+      lt: [/^2025-01-01 00:00 GMT\+2$/, /^2025-01-01 02:00 GMT\+2$/],
     }
     const numbers: Record<Language, string[][]> = {
       en: [
@@ -343,8 +344,8 @@ describe.each(languages)('Import questions in %s', (language) => {
           .map((item) => item.textContent.replace(/\s/g, ' ')),
       ).toEqual(
         [
-          `P+, ${language === 'en' ? 'Jan 1, 2025, 12:00 AM GMT+2' : '2025-01-01 00:00; GMT+2'}${lines[language][0] ?? ''}`,
-          `P+, ${language === 'en' ? 'Jan 1, 2025, 2:00 AM GMT+2' : '2025-01-01 02:00; GMT+2'}${lines[language][1] ?? ''}`,
+          `P+, ${language === 'en' ? 'Jan 1, 2025, 12:00 AM GMT+2' : '2025-01-01 00:00 GMT+2'}${lines[language][0] ?? ''}`,
+          `P+, ${language === 'en' ? 'Jan 1, 2025, 2:00 AM GMT+2' : '2025-01-01 02:00 GMT+2'}${lines[language][1] ?? ''}`,
         ].map((text) => text.replace(/\s/g, ' ')),
       )
       expect(within(dialog).queryByRole('table')).toBeNull()

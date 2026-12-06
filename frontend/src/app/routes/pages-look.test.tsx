@@ -5,6 +5,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { createGate, problemResponse } from '@wattwise/core/testing'
 import { authUrl } from '@/testing/mocks/handlers/auth'
+import { installReadingsApi } from '@/testing/consumption'
+import { autumnReadings, objectPath } from '@/testing/readings'
 import { server } from '@/testing/mocks/server'
 import { renderRoutesAt } from '@/testing/test-utils'
 import { routes } from '../router'
@@ -209,6 +211,31 @@ const pages: Page[] = [
     session: 'signedIn',
     title: { en: 'Consumption', lt: 'Suvartojimas' },
     ready: { en: button('Add object'), lt: button('Pridėti objektą') },
+    contained: 1,
+  },
+  {
+    name: 'consumption object with no readings',
+    path: objectPath,
+    session: 'signedIn',
+    title: { en: 'Namas 2', lt: 'Namas 2' },
+    ready: {
+      en: text('No P+ readings yet. Import an ESO file or add one by hand.'),
+      lt: text('P+ rodmenų dar nėra. Importuokite ESO failą arba pridėkite rodmenį rankiniu būdu.'),
+    },
+    contained: 1,
+  },
+  {
+    name: 'consumption object with readings',
+    path: objectPath,
+    session: 'signedIn',
+    title: { en: 'Namas 2', lt: 'Namas 2' },
+    prepare: () => {
+      installReadingsApi(autumnReadings())
+    },
+    ready: {
+      en: text('Showing 25 of 25 readings'),
+      lt: text('Rodoma 25 iš 25 rodmenų'),
+    },
     contained: 1,
   },
   {

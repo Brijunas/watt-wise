@@ -13,8 +13,97 @@
     "import": "Importuoti rodmenis",
     "edit": "Redaguoti",
     "delete": "Ištrinti",
-    "readings": "Rodmenys",
-    "readingsPlaceholder": "Jūsų rodmenys bus rodomi čia po importavimo."
+    "readings": "Rodmenys"
+  },
+  "readings": {
+    "energyType": {
+      "legend": "Energijos tipas",
+      "P+": "P+ suvartota",
+      "P-": "P- atiduota į tinklą"
+    },
+    "range": {
+      "label": "Laikotarpis",
+      "from": "Nuo",
+      "to": "Iki",
+      "show": "Rodyti",
+      "change": "Keisti laikotarpį"
+    },
+    "summary_one": "Rodoma {{shown}} iš {{total}} rodmens",
+    "summary_few": "Rodoma {{shown}} iš {{total}} rodmenų",
+    "summary_many": "Rodoma {{shown}} iš {{total}} rodmens",
+    "summary_other": "Rodoma {{shown}} iš {{total}} rodmenų",
+    "extent": "Saugomi rodmenys: nuo {{from}} iki {{to}}",
+    "goToLast": "Eiti į paskutinę dieną su rodmenimis",
+    "loadMore": "Rodyti daugiau",
+    "capped": "Rodomi pirmieji {{shown}} iš {{total}} rodmenų. Pasirinkite trumpesnį laikotarpį, kad pamatytumėte likusius.",
+    "add": "Pridėti rodmenį",
+    "deleteRange": "Ištrinti šio laikotarpio rodmenis",
+    "empty": {
+      "none": "{{type}} rodmenų dar nėra. Importuokite ESO failą arba pridėkite rodmenį rankiniu būdu.",
+      "range": "Šiuo laikotarpiu rodmenų nėra."
+    },
+    "table": {
+      "label": "Rodmenų lentelė",
+      "time": "Laikas (Vilnius)",
+      "kwh": "kWh",
+      "source": "Šaltinis",
+      "actions": "Veiksmai"
+    },
+    "source": {
+      "imported": "Importuotas",
+      "manual": "Rankinis",
+      "withComma": "{{source}},",
+      "estimated": "įvertintas"
+    },
+    "rowActions": "Veiksmai: {{time}}",
+    "addDialog": {
+      "title": "Pridėti rodmenį",
+      "date": "Data",
+      "resolution": "Raiška",
+      "minutes15": "15 minučių",
+      "minutes60": "1 valanda",
+      "time": "Laikas",
+      "kwh": "Energija, kWh",
+      "policy": "Jei rodmuo jau išsaugotas",
+      "overwrite": "Perrašyti",
+      "fillMissing": "Palikti išsaugotą (užpildyti trūkstamus)",
+      "unchanged": "Tuo metu rodmuo jau išsaugotas, todėl nieko nepridėta. Pasirinkite „Perrašyti“, kad jį pakeistumėte.",
+      "submit": "Pridėti",
+      "cancel": "Atšaukti"
+    },
+    "edit": {
+      "title": "Redaguoti rodmenį: {{time}}",
+      "kwh": "Energija, kWh",
+      "save": "Įrašyti",
+      "cancel": "Atšaukti"
+    },
+    "delete": {
+      "title": "Ištrinti rodmenį: {{time}}?",
+      "body": "Šio veiksmo atšaukti negalėsite.",
+      "cancel": "Atšaukti",
+      "confirm": "Ištrinti"
+    },
+    "deleteRangeDialog": {
+      "title_one": "Ištrinti {{total}} {{type}} rodmenį nuo {{from}} iki {{to}}?",
+      "title_few": "Ištrinti {{total}} {{type}} rodmenis nuo {{from}} iki {{to}}?",
+      "title_many": "Ištrinti {{total}} {{type}} rodmens nuo {{from}} iki {{to}}?",
+      "title_other": "Ištrinti {{total}} {{type}} rodmenų nuo {{from}} iki {{to}}?",
+      "body": "Šio veiksmo atšaukti negalėsite.",
+      "cancel": "Atšaukti",
+      "confirm": "Ištrinti"
+    },
+    "gone": "Šio rodmens nebėra.",
+    "notice": {
+      "added": "Rodmuo pridėtas: {{time}}.",
+      "replaced": "Rodmuo pakeistas: {{time}}.",
+      "outsideRange": "Jis nepatenka į rodomą laikotarpį.",
+      "edited": "Rodmuo pakeistas: {{time}}.",
+      "deleted": "Rodmuo ištrintas: {{time}}.",
+      "rangeDeleted_one": "Ištrintas {{count}} rodmuo.",
+      "rangeDeleted_few": "Ištrinti {{count}} rodmenys.",
+      "rangeDeleted_many": "Ištrinta {{count}} rodmens.",
+      "rangeDeleted_other": "Ištrinta {{count}} rodmenų."
+    }
   },
   "notFound": {
     "title": "Objektas nerastas",

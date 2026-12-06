@@ -2,13 +2,17 @@ import { act, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { installConsumptionApi } from '@/testing/consumption'
-import { importText } from '@/testing/consumption-import'
+import { firstStatus, importText } from '@/testing/consumption-import'
 import { namas2Id } from '@/testing/mocks/handlers/consumption-objects'
 import { renderRoutesAt } from '@/testing/test-utils'
 import { routes } from '../router'
 
 const languages = ['en', 'lt'] as const
 type Language = (typeof languages)[number]
+
+// The page has two polite regions: the import's notice, above the card, and the readings region's
+// own, below it. The import's is the first in the document.
+const importedStatus = firstStatus
 
 const h1 = () => screen.findByRole('heading', { level: 1, name: 'Namas 2' })
 
@@ -52,7 +56,7 @@ describe.each(languages)('Object page after an import in %s', (language) => {
       const heading = await h1()
 
       await waitFor(() => {
-        expect(screen.getByRole('status').textContent).toBe(t.importedNotice(count))
+        expect(importedStatus().textContent).toBe(t.importedNotice(count))
       })
       await waitFor(() => {
         expect(document.activeElement).toBe(heading)
@@ -80,7 +84,7 @@ describe.each(languages)('Object page after an import in %s', (language) => {
 
     const heading = await h1()
     await settle()
-    expect(screen.getByRole('status').textContent).toBe('')
+    expect(importedStatus().textContent).toBe('')
     expect(document.activeElement).not.toBe(heading)
   })
 
@@ -91,7 +95,7 @@ describe.each(languages)('Object page after an import in %s', (language) => {
     const heading = await h1()
     await settle()
 
-    expect(screen.getByRole('status').textContent).toBe('')
+    expect(importedStatus().textContent).toBe('')
     expect(document.activeElement).not.toBe(heading)
   })
 
@@ -104,7 +108,7 @@ describe.each(languages)('Object page after an import in %s', (language) => {
     await waitFor(() => {
       expect(document.activeElement).toBe(heading)
     })
-    expect(screen.getByRole('status').textContent).toBe('')
+    expect(importedStatus().textContent).toBe('')
     await waitFor(() => {
       expect(router.state.location.state).toBeNull()
     })
@@ -123,7 +127,7 @@ describe.each(languages)('Object page after an import in %s', (language) => {
     const heading = await h1()
     await settle()
 
-    expect(screen.getByRole('status').textContent).toBe('')
+    expect(importedStatus().textContent).toBe('')
     expect(document.activeElement).not.toBe(heading)
   })
 
@@ -137,7 +141,7 @@ describe.each(languages)('Object page after an import in %s', (language) => {
       await h1()
 
       await waitFor(() => {
-        expect(screen.getByRole('status').textContent).toBe(n.text)
+        expect(importedStatus().textContent).toBe(n.text)
       })
     })
 
@@ -148,7 +152,7 @@ describe.each(languages)('Object page after an import in %s', (language) => {
       await h1()
 
       await waitFor(() => {
-        expect(screen.getByRole('status').textContent).toBe(t.keptNotice)
+        expect(importedStatus().textContent).toBe(t.keptNotice)
       })
     })
 
@@ -159,7 +163,7 @@ describe.each(languages)('Object page after an import in %s', (language) => {
       await h1()
 
       await waitFor(() => {
-        expect(screen.getByRole('status').textContent).toBe(n.text + n.changed)
+        expect(importedStatus().textContent).toBe(n.text + n.changed)
       })
     })
 
@@ -170,7 +174,7 @@ describe.each(languages)('Object page after an import in %s', (language) => {
       await h1()
 
       await waitFor(() => {
-        expect(screen.getByRole('status').textContent).toBe(n.text + n.set)
+        expect(importedStatus().textContent).toBe(n.text + n.set)
       })
     })
 
@@ -181,7 +185,7 @@ describe.each(languages)('Object page after an import in %s', (language) => {
       await h1()
 
       await waitFor(() => {
-        expect(screen.getByRole('status').textContent).toBe(t.importedNotice(2))
+        expect(importedStatus().textContent).toBe(t.importedNotice(2))
       })
     })
   })
@@ -191,7 +195,7 @@ describe.each(languages)('Object page after an import in %s', (language) => {
     render(language, { imported: 2, importedPowerChange: null }, width)
     await h1()
     await waitFor(() => {
-      expect(screen.getByRole('status').textContent).toBe(t.importedNotice(2))
+      expect(importedStatus().textContent).toBe(t.importedNotice(2))
     })
 
     expect((await axe(screen.getByRole('main'))).violations).toEqual([])

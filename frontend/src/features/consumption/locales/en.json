@@ -13,8 +13,91 @@
     "import": "Import readings",
     "edit": "Edit",
     "delete": "Delete",
-    "readings": "Readings",
-    "readingsPlaceholder": "Your readings will appear here after an import."
+    "readings": "Readings"
+  },
+  "readings": {
+    "energyType": {
+      "legend": "Energy type",
+      "P+": "P+ consumed",
+      "P-": "P- returned to the grid"
+    },
+    "range": {
+      "label": "Range",
+      "from": "From",
+      "to": "To",
+      "show": "Show",
+      "change": "Change the range"
+    },
+    "summary_one": "Showing {{shown}} of {{total}} reading",
+    "summary_other": "Showing {{shown}} of {{total}} readings",
+    "extent": "Stored readings: {{from}} to {{to}}",
+    "goToLast": "Go to the last day with readings",
+    "loadMore": "Load more",
+    "capped": "Showing the first {{shown}} of {{total}} readings. Choose a shorter range to see the rest.",
+    "add": "Add reading",
+    "deleteRange": "Delete readings in this range",
+    "empty": {
+      "none": "No {{type}} readings yet. Import an ESO file or add one by hand.",
+      "range": "No readings in this range."
+    },
+    "table": {
+      "label": "Readings table",
+      "time": "Time (Vilnius)",
+      "kwh": "kWh",
+      "source": "Source",
+      "actions": "Actions"
+    },
+    "source": {
+      "imported": "Imported",
+      "manual": "Manual",
+      "withComma": "{{source}},",
+      "estimated": "estimated"
+    },
+    "rowActions": "Actions for {{time}}",
+    "addDialog": {
+      "title": "Add a reading",
+      "date": "Date",
+      "resolution": "Resolution",
+      "minutes15": "15 minutes",
+      "minutes60": "1 hour",
+      "time": "Time",
+      "kwh": "Energy, kWh",
+      "policy": "If a reading is already stored",
+      "overwrite": "Overwrite",
+      "fillMissing": "Keep stored (fill missing)",
+      "unchanged": "A reading is already stored at that time, so nothing was added. Choose Overwrite to replace it.",
+      "submit": "Add",
+      "cancel": "Cancel"
+    },
+    "edit": {
+      "title": "Edit the reading of {{time}}",
+      "kwh": "Energy, kWh",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "delete": {
+      "title": "Delete the reading of {{time}}?",
+      "body": "This can't be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
+    "deleteRangeDialog": {
+      "title_one": "Delete {{total}} {{type}} reading from {{from}} to {{to}}?",
+      "title_other": "Delete {{total}} {{type}} readings from {{from}} to {{to}}?",
+      "body": "This can't be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
+    "gone": "This reading no longer exists.",
+    "notice": {
+      "added": "Reading added for {{time}}.",
+      "replaced": "Reading replaced for {{time}}.",
+      "outsideRange": "It is outside the range shown.",
+      "edited": "Reading changed for {{time}}.",
+      "deleted": "Reading deleted for {{time}}.",
+      "rangeDeleted_one": "Deleted {{count}} reading.",
+      "rangeDeleted_other": "Deleted {{count}} readings."
+    }
   },
   "notFound": {
     "title": "Object not found",

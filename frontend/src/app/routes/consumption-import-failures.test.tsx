@@ -21,6 +21,7 @@ import {
   installImportsApi,
   pickFile,
   renderImport,
+  firstStatus,
 } from '@/testing/consumption-import'
 import { namas2Id } from '@/testing/mocks/handlers/consumption-objects'
 import { routes } from '../router'
@@ -35,7 +36,7 @@ beforeEach(() => {
 
 const languages = ['en', 'lt'] as const
 
-const status = () => screen.getByRole('status')
+const status = firstStatus
 
 // What the parser's error groups read like, written out by hand per language.
 const parserTexts = {

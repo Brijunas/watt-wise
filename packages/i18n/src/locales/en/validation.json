@@ -16,5 +16,7 @@
   "number": "Enter a number",
   "maxDecimals_one": "Use at most {{count}} decimal place",
   "maxDecimals_other": "Use at most {{count}} decimal places",
-  "positive": "Enter a number greater than 0"
+  "positive": "Enter a number greater than 0",
+  "rangeOrder": "The end date can't be before the start date",
+  "rangeTooLong": "Choose a range of at most 37 months"
 }

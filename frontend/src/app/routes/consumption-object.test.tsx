@@ -89,7 +89,7 @@ describe.each(languages)('Object page in %s', (language) => {
     expect(screen.getByRole('button', { name: t.edit })).toBeTruthy()
     expect(screen.getByRole('button', { name: t.delete })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 2, name: t.readings })).toBeTruthy()
-    expect(screen.getByText(t.readingsPlaceholder)).toBeTruthy()
+    expect(await screen.findByText(t.readingsEmpty)).toBeTruthy()
   })
 
   it('shows "not set" for an object without a permitted power', async () => {

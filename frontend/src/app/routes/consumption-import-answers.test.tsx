@@ -20,6 +20,7 @@ import {
   installImportsApi,
   pickFile,
   renderImport,
+  firstStatus,
 } from '@/testing/consumption-import'
 import { namas2Id } from '@/testing/mocks/handlers/consumption-objects'
 import { routes } from '../router'
@@ -43,7 +44,7 @@ afterEach(() => {
 const languages = ['en', 'lt'] as const
 type User = ReturnType<typeof userEvent.setup>
 
-const status = () => screen.getByRole('status')
+const status = firstStatus
 
 const settle = () =>
   act(async () => {
