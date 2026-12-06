@@ -22,6 +22,7 @@ __pycache__/
 !backend/src/*/.env.production
 !frontend/.env.op.development
 !admin/.env.op.development
+!frontend/e2e/.env.op.development
 *.local
 
 # Real Mano ESO exports (personal data): analysed locally, never committed
@@ -40,6 +41,10 @@ StrykerOutput/
 
 # Playwright MCP snapshots and console logs
 .playwright-mcp/
+
+# Playwright output (frontend/e2e)
+frontend/e2e/test-results/
+frontend/e2e/playwright-report/
 
 # StrykerJS output
 reports/mutation/

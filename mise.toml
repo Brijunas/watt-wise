@@ -60,6 +60,14 @@ run = [
   "dotnet test --solution backend/WattWise.slnx",
 ]
 
+[tasks.e2e]
+description = "Playwright end-to-end suite of the frontend against the running Development stack (local only); Playwright flags go after --"
+# Extra arguments go to the last entry only, so the install step never sees them.
+run = [
+  "pnpm --filter frontend exec playwright install chromium",
+  "op run --env-file frontend/e2e/.env.op.development -- pnpm --filter frontend exec playwright test -c e2e/playwright.config.ts",
+]
+
 [tasks.shellcheck]
 description = "shellcheck over every tracked shell script and the husky hooks"
 run = "node tools/shellcheck.ts"

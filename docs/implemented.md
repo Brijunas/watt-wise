@@ -95,3 +95,19 @@ Made running Watt-Wise the same on every machine: in containers by default, incl
 - **S5B.6 Automated first start.** `db-init` and `cli` one-shots set up the database, migrate and seed on the first `up`.
 - **S5B.7 VS Code debugging.** Attach configs for the Api and Jobs containers and browser configs for the two apps.
 - **S5B.8 Dev VM tethys.** `deploy/provision/dev-vm.sh` provisioned the dev VM; it was reached over SSH only. Superseded by the OS-independent setup: the script and its CI check are deleted, hardening a remote machine is its owner's job, and the remote-machine guidance stays in [environments.md](../deploy/docs/environments.md#a-remote-machine).
+
+## E7. Consumption objects and ESO import
+
+Any number of consumption objects per account, with create, rename and delete, and the import of one Mano ESO file at a time (a `.csv`, or a `.zip` holding exactly one). The browser parses the file, leaves out personal and unneeded data after a notice, fixes only what is lossless and asks about anything that changes meaning; the Api takes compact JSON series, reports a dry run and commits under the chosen conflict policy in one transaction. The readings of both energy types can be listed, added, edited and deleted. The rules are in [product.md](product.md#consumption-data), [technical.md](technical.md#data), [security.md](security.md#consumption-import), [consumption.md](../backend/docs/features/consumption.md) and [consumption-api.md](../backend/docs/features/consumption-api.md). The import has no upload rate or size limits until S6.1 in E6; a production incident adds its anonymised file to the corpus ([testing.md](../frontend/docs/testing.md#adding-an-incident-file)).
+
+### Stories
+
+- **S7.1 ESO export and consumption model.** The format, the readings model and the anonymised fixtures, documented in `consumption.md`.
+- **S7.2 Consumption objects.** The `ConsumptionObject` aggregate and its list, create, update and delete endpoints.
+- **S7.3 Import endpoint.** The `Reading` entity, the pure `ReadingImportPlanner` and `POST /consumption-objects/{id}/imports` with `dryRun` and a conflict policy.
+- **S7.4 Readings API.** List in pages with a cursor, add, edit, delete one and delete a range, all under the object's row lock.
+- **S7.5 Consumption objects pages.** The Consumption destination, the objects list and each object's page.
+- **S7.6 ESO parser and bad-file corpus.** `parseEsoFile`, pure and in a Web Worker, and the corpus of known bad files with its manifest.
+- **S7.7 Import flow.** The import screen: a progress circle, the questions as dialogs, the redirect and the error panel.
+- **S7.8 Readings page.** The readings region on the object's page: range, day groups, load more, add, edit and delete.
+- **S7.9 Playwright bad-file suite.** A local Playwright suite in `frontend/e2e/` (`mise run e2e`) that feeds every corpus entry through the import screen on the Development stack and reads the stored readings back through the Api.

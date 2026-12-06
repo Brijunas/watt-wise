@@ -1,6 +1,6 @@
 # Development
 
-Everyday commands and workflow. For first-time machine setup, see [setup.md](setup.md). Every command runs from the repo root, on Linux, macOS and Windows alike. The everyday commands are mise tasks (`mise tasks` lists them): `setup`, `up`, `watch`, `down`, `logs`, `check` and `shellcheck`, each defined in `mise.toml` as plain commands; the tables show the raw command behind a task. A raw `op run …` needs the token mise loads, which only an interactive shell with mise activated has: in an agent's or tool's shell, write `mise exec -- op run …`, or use the task.
+Everyday commands and workflow. For first-time machine setup, see [setup.md](setup.md). Every command runs from the repo root, on Linux, macOS and Windows alike. The everyday commands are mise tasks (`mise tasks` lists them): `setup`, `up`, `watch`, `down`, `logs`, `e2e`, `check` and `shellcheck`, each defined in `mise.toml` as plain commands; the tables show the raw command behind a task. A raw `op run …` needs the token mise loads, which only an interactive shell with mise activated has: in an agent's or tool's shell, write `mise exec -- op run …`, or use the task.
 
 ## Checks
 
@@ -50,6 +50,10 @@ Use `--filter` with the package name (`frontend`, `admin` or `@wattwise/<name>`)
 | `pnpm --filter @wattwise/core test src/runtime-config/read-runtime-config.test.ts` | The same in a package                                                                     |
 | `pnpm --filter frontend exec vitest`                                               | One app's or package's tests in watch mode (in a terminal; without one, Vitest runs once) |
 
+### End to end
+
+`mise run e2e`: `pnpm --filter frontend exec playwright install chromium`, then `op run --env-file frontend/e2e/.env.op.development -- pnpm --filter frontend exec playwright test -c e2e/playwright.config.ts`. It needs the Development stack running (`mise run up`) and the smoke accounts seeded ([Accounts for development](#accounts-for-development)); it installs Chromium itself. It runs locally only, not in CI, and isn't part of `check`. Arguments after `--` go to `playwright test`: `mise run e2e -- --grep <file>` runs one corpus file. How cases are added: [frontend/docs/testing.md](../frontend/docs/testing.md).
+
 ## Running the system
 
 The default: the Api, the Jobs host, the frontend and the admin run in containers next to PostgreSQL, Grafana LGTM and Mailpit, with the tree bind-mounted, so an edit reloads the running app. One stack per machine, at home in the main checkout (the clone on `main`): `git switch <branch>` there moves it to that branch, `up` from a worktree takes it over, and `up` from the main checkout brings it back. A pull, merge, rebase or switch in the checkout the stack runs from rebuilds it by itself ([development-stack.md](../deploy/docs/development-stack.md#following-git); `HUSKY=0` skips it). Every `up` and `watch` goes through `op run` (the apps' settings come from 1Password), which the tasks `mise run up` and `mise run watch` do for you; `ps`, `logs`, `exec`, `stop` and `down` need none. On macOS and Windows outside WSL the containers poll for file changes, which setup switches on ([setup.md](setup.md#2-clone-and-run-setup)). Details, and why the Hangfire dashboard answers 401 in the container: [development-stack.md](../deploy/docs/development-stack.md). To run an app on the host instead ([running-on-the-host.md](running-on-the-host.md)), `stop` it in the stack first: the ports are the same, and the database is too.
@@ -65,16 +69,7 @@ The default: the Api, the Jobs host, the frontend and the admin run in container
 
 ## Debugging
 
-No IDE is required. The committed `.vscode/launch.json` is optional convenience for VS Code, opened on the worktree that last ran `up`, with the stack running; another IDE attaches its own way ([debugging.md](../deploy/docs/debugging.md#other-editors)). A .NET config attaches to the host that already runs in its container, it doesn't start one. How it works, and troubleshooting: [debugging.md](../deploy/docs/debugging.md).
-
-| Config              | How to start it                                                                                                                                                                                                           |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Api (container)`   | The stack up (`up -d --wait`, above), then Run and Debug, pick the config, F5. Attaches to the Api host in `wattwise-development-api-1`; a `dotnet watch` restart ends the session.                                       |
-| `Jobs (container)`  | The stack up (`up -d --wait`, above), then Run and Debug, pick the config, F5. Attaches to the Jobs host in `wattwise-development-jobs-1`; a `dotnet watch` restart ends the session.                                     |
-| `Frontend (Chrome)` | The stack up (`up -d --wait`, above) and `deploy/.env` rendered by `mise run setup`, then Run and Debug, pick the config, F5. Opens a fresh Chrome profile on the frontend's URL from `deploy/.env`; sign in again there. |
-| `Admin (Chrome)`    | The same, on the admin's URL.                                                                                                                                                                                             |
-| `Frontend (Edge)`   | The same as `Frontend (Chrome)` in Edge. Untested.                                                                                                                                                                        |
-| `Admin (Edge)`      | The same as `Admin (Chrome)` in Edge. Untested.                                                                                                                                                                           |
+No IDE is required. The committed `.vscode/launch.json` is optional convenience for VS Code, opened on the worktree that last ran `up`, with the stack running; another IDE attaches its own way ([debugging.md](../deploy/docs/debugging.md#other-editors)). With the stack up, pick a config under Run and Debug and press F5. Which config starts what, how it works and troubleshooting: [debugging.md](../deploy/docs/debugging.md#starting-a-config).
 
 ## Running on the host
 

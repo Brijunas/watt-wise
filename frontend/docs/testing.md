@@ -9,7 +9,7 @@ How `frontend/`, `admin/` and the `@wattwise/*` packages are tested and where th
 - **Property-based tests:** fast-check ([below](#property-based-tests)).
 - **Accessibility:** vitest-axe ([below](#accessibility-tests)).
 - **Mutation testing:** StrykerJS ([below](#mutation-testing)).
-- **End to end:** Playwright, added once the core flow exists. Until then the story's `/smoke-check` drives the real system by hand.
+- **End to end:** Playwright in `frontend/e2e/` ([below](#end-to-end)). It runs locally against the Development stack with `mise run e2e` ([development.md](../../docs/development.md)), not in CI. A story's `/smoke-check` still drives the real system by hand.
 
 ## Where tests go
 
@@ -23,7 +23,7 @@ How `frontend/`, `admin/` and the `@wattwise/*` packages are tested and where th
 - jsdom limits: it ignores media queries in `getComputedStyle` and doesn't see the cascade, so a responsive or overriding style is read from the emitted CSS rule (`cssFor` in `packages/ui/src/testing/theme-test-utils.tsx`). `enhanceHighContrast` turns some `styleOverrides.root` values into arrays, so tests read them through that file's merge helper `rootStyle`. A Stack zeroes its children's margin-top with a more specific selector, so an override test on a Stack child uses padding. `createTheme(theme, { components: undefined })` crashes, so test helpers leave the key out.
 - The locale key check is under "Translations" in [structure.md](structure.md#translations). `flattenKeys` from `@wattwise/i18n/testing` ignores the plural suffixes (`_zero`, `_one`, `_two`, `_few`, `_many`, `_other`), so Lithuanian's extra forms don't fail the parity check.
 - Each app's `src/app/font-build.test.ts` builds the app and fails if a Roboto file is in the output.
-- Playwright end-to-end tests go in `<app>/e2e/` once they exist.
+- Playwright end-to-end tests go in `<app>/e2e/` (today only `frontend/e2e/`); `pnpm test` doesn't run them (Vitest includes only `src/**/*.test.{ts,tsx}`).
 
 ## Writing tests that catch bugs
 
@@ -44,9 +44,21 @@ fast-check covers a pure rule that must hold for all inputs: zod schemas against
 The ESO parser's tests ([consumption.md](../../backend/docs/features/consumption.md#parser-s76)) start with `// @vitest-environment node`: fflate under jsdom sees `Uint8Array`s of another realm, and the corpus files are read with `node:fs`. They run under `TZ=UTC` and `TZ=Europe/Vilnius` alike.
 
 - **Layout.** `src/features/consumption/fixtures/eso/corpus/` holds one file per known failure or fix; the manifest `fixtures/eso/corpus.ts` is plain data, an array of `{ file, expect }` with the status, error, question or fix kinds and, for a parsed file, the series count, resolutions and reading counts. It imports types only and nothing Vite-specific, so a Playwright suite can import it too.
-- **Adding a case.** Put the file in `corpus/` and its entry in `corpus.ts`; `corpus.test.ts` gives each entry a named test, so nothing else changes.
+- **Adding a case.** Put the file in `corpus/` and its entry in `corpus.ts`; `corpus.test.ts` gives each entry a named test and the Playwright suite a case ([below](#adding-an-incident-file)), so nothing else changes.
 - **Route tests.** jsdom has no `Worker`, so the import screen's tests replace `parse-eso-file-in-worker` with `vi.mock`, returning canned `EsoParseResult`s.
 - **Binary files.** The ZIPs and the windows-1257, UTF-16 and CRLF files keep their exact bytes: `.gitattributes` marks `corpus/**` as `-text`, so git never converts their line endings.
+
+## End to end
+
+`frontend/e2e/` holds the Playwright suite of the import's bad-file corpus. It has its own `tsconfig.json` (`pnpm typecheck` runs it after the app's) and reads its settings (`APP_URL`, `API_BASE_URL`, `E2E_USER_EMAIL`, `E2E_USER_PASSWORD`) from `frontend/e2e/.env.op.development` through `mise run e2e`; a missing setting fails inside a fixture with its name, so `playwright test --list` needs none.
+
+- **One case per manifest entry.** `import-corpus.spec.ts` reads `corpus.ts`: each file goes through the real import screen as the smoke user, in its own `e2e-` object that is deleted afterwards, and the stored readings are read back through the Api. A `questions` entry makes two cases, one per answer.
+- **What each case checks.** The expected series is `parseEsoFile`'s result in Node, checked against the manifest entry first. A failing file shows its error text with the focus on it and stores nothing; an interpretive file asks and stores nothing before the answer; a parsed file (and a question's answered parse) redirects with its notice and stores the series slot by slot (start, resolution, kWh in thousandths, quality, source) and the permitted power. The texts come from the locale files at run time and the locators are roles and accessible names.
+- **One signed-in page.** Refresh tokens are single-use, so the browser signs in once per run through the sign-in page and every test reuses that page; the suite's Api calls use a session of their own. Each run first deletes the leftover objects named `e2e-…` and touches nothing else; that sweep also deletes another run's objects, so two runs at once (another worktree, say) interfere.
+
+### Adding an incident file
+
+Anonymise the file as the [fixtures README](../src/features/consumption/fixtures/eso/README.md) says, put it in `src/features/consumption/fixtures/eso/corpus/` and add its entry to `corpus.ts`. That adds one Vitest case and one Playwright case (two for a question); nothing else changes.
 
 ## Accessibility tests
 
