@@ -36,6 +36,8 @@ describe('decodeValidationMessage', () => {
     ['nameTaken', { key: 'nameTaken' }],
     ['number', { key: 'number' }],
     ['positive', { key: 'positive' }],
+    ['rangeOrder', { key: 'rangeOrder' }],
+    ['rangeTooLong', { key: 'rangeTooLong' }],
   ])('decodes the consumption key message %s', (message, expected) => {
     expect(decodeValidationMessage(message)).toEqual(expected)
   })

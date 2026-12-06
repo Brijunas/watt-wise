@@ -18,6 +18,7 @@ import {
   installImportsApi,
   pickFile,
   renderImport,
+  firstStatus,
 } from '@/testing/consumption-import'
 import { namas2Id } from '@/testing/mocks/handlers/consumption-objects'
 import { routes } from '../router'
@@ -62,7 +63,7 @@ describe('the redirect delay', () => {
   })
 })
 
-const status = () => screen.getByRole('status')
+const status = firstStatus
 
 const settle = () =>
   act(async () => {

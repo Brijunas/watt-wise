@@ -12,6 +12,7 @@ import type { ConsumptionObjectResponse } from '@wattwise/api-client'
 import { paths } from '@/config/routes'
 import useImportFlow from '../hooks/use-import-flow'
 import { importSteps } from '../utils/import-steps'
+import visuallyHiddenSx from '../utils/visually-hidden-sx'
 import ConflictDialog from './conflict-dialog'
 import DuplicateSlotsDialog from './duplicate-slots-dialog'
 import ImportError from './import-error'
@@ -21,19 +22,6 @@ import PageHeading from './page-heading'
 import RemovalNoticeDialog from './removal-notice-dialog'
 
 const stepKeys = ['read', 'check', 'compare', 'save'] as const
-
-// Visually hidden, still read by screen readers: the status region.
-const visuallyHiddenSx = {
-  position: 'absolute',
-  width: '1px',
-  height: '1px',
-  overflow: 'hidden',
-  clip: 'rect(0 0 0 0)',
-  whiteSpace: 'nowrap',
-  border: 0,
-  p: 0,
-  m: '-1px',
-} as const
 
 // Out of the accessibility tree: the Choose file button is its keyboard and screen reader way in,
 // and `click()` and Playwright's `setInputFiles` still reach it.

@@ -20,5 +20,7 @@
   "maxDecimals_few": "Naudokite ne daugiau kaip {{count}} skaitmenis po kablelio",
   "maxDecimals_many": "Naudokite ne daugiau kaip {{count}} skaitmens po kablelio",
   "maxDecimals_other": "Naudokite ne daugiau kaip {{count}} skaitmenų po kablelio",
-  "positive": "Įveskite skaičių, didesnį už 0"
+  "positive": "Įveskite skaičių, didesnį už 0",
+  "rangeOrder": "Pabaigos data negali būti ankstesnė už pradžios datą",
+  "rangeTooLong": "Pasirinkite ne ilgesnį kaip 37 mėnesių laikotarpį"
 }

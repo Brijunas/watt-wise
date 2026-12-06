@@ -161,6 +161,10 @@ describe('translations', () => {
     ['lt', 'maxDecimals', { count: 10 }, 'Naudokite ne daugiau kaip 10 skaitmenų po kablelio'],
     ['en', 'positive', {}, 'Enter a number greater than 0'],
     ['lt', 'positive', {}, 'Įveskite skaičių, didesnį už 0'],
+    ['en', 'rangeOrder', {}, "The end date can't be before the start date"],
+    ['lt', 'rangeOrder', {}, 'Pabaigos data negali būti ankstesnė už pradžios datą'],
+    ['en', 'rangeTooLong', {}, 'Choose a range of at most 37 months'],
+    ['lt', 'rangeTooLong', {}, 'Pasirinkite ne ilgesnį kaip 37 mėnesių laikotarpį'],
   ] as const)('resolves the %s validation text for %s', (lng, key, params, expected) => {
     expect(createI18n({ lng }).t(key, { ns: 'validation', ...params })).toBe(expected)
   })

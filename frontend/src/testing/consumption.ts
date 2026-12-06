@@ -7,7 +7,23 @@ import {
   consumptionObjectsUrl,
 } from './mocks/handlers/consumption-objects'
 import type { ConsumptionObjectFixture } from './mocks/handlers/consumption-objects'
+import { createReadingsApi } from './mocks/handlers/consumption-readings'
+import type { InstallReadingsOptions, ReadingFixture } from './mocks/handlers/consumption-readings'
 import { server } from './mocks/server'
+
+/**
+ * Installs the stateful readings Api (see `createReadingsApi`) for the test. Without it every list
+ * answers an energy type with no readings (the default handler in `server.ts`, which
+ * `installConsumptionApi` leaves alone so that it can't shadow this one).
+ */
+export const installReadingsApi = (
+  initial: readonly ReadingFixture[] = [],
+  options: InstallReadingsOptions = {},
+) => {
+  const api = createReadingsApi(initial, options)
+  server.use(...api.handlers)
+  return api
+}
 
 export const createdId = '11111111-aaaa-4aaa-8aaa-0000000000ff'
 
@@ -147,7 +163,7 @@ export const consumptionText = {
     notFoundBack: 'Back to consumption',
     notFoundMessage: 'This object does not exist or was deleted.',
     readings: 'Readings',
-    readingsPlaceholder: 'Your readings will appear here after an import.',
+    readingsEmpty: 'No P+ readings yet. Import an ESO file or add one by hand.',
     notSet: 'Permitted power: Not set',
     powerLine: (value: string) => `Permitted power: ${value} kW`,
     importTitle: 'Import readings',
@@ -189,7 +205,8 @@ export const consumptionText = {
     notFoundBack: 'Grįžti į suvartojimą',
     notFoundMessage: 'Šio objekto nėra arba jis buvo ištrintas.',
     readings: 'Rodmenys',
-    readingsPlaceholder: 'Jūsų rodmenys bus rodomi čia po importavimo.',
+    readingsEmpty:
+      'P+ rodmenų dar nėra. Importuokite ESO failą arba pridėkite rodmenį rankiniu būdu.',
     notSet: 'Leistinoji galia: Nenurodyta',
     powerLine: (value: string) => `Leistinoji galia: ${value} kW`,
     importTitle: 'Rodmenų importavimas',

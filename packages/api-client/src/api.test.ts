@@ -446,6 +446,246 @@ describe('api', () => {
     })
   })
 
+  describe('readings', () => {
+    const objectsUrl = 'http://api.test/api/v1/consumption-objects'
+    const readingsUrl = (id: string) => `${objectsUrl}/${id}/readings`
+    const page = {
+      readings: [],
+      nextCursor: null,
+      totalReadings: 0,
+      firstStartUtc: null,
+      lastStartUtc: null,
+    }
+    const listArg = (id: string) => ({
+      id,
+      energyType: 'P+' as const,
+      from: '2025-10-26',
+      to: '2025-10-26',
+    })
+    // Counts the list requests of each object.
+    const countLists = () => {
+      const urls: string[] = []
+      server.use(
+        http.get(`${objectsUrl}/:id/readings`, ({ request }) => {
+          urls.push(request.url)
+          return HttpResponse.json(page)
+        }),
+      )
+      return urls
+    }
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 100))
+    const writes = {
+      add: (store: ReturnType<typeof makeStore>) =>
+        store.dispatch(
+          api.endpoints.addConsumptionReading.initiate({
+            id: 'a',
+            addReadingRequest: {
+              energyType: 'P+',
+              startUtc: '2025-10-26T01:00:00Z',
+              resolutionMinutes: 60,
+              kwh: 1,
+              conflictPolicy: 'overwrite',
+            },
+          }),
+        ),
+      edit: (store: ReturnType<typeof makeStore>) =>
+        store.dispatch(
+          api.endpoints.editConsumptionReading.initiate({
+            id: 'a',
+            editReadingRequest: { energyType: 'P+', startUtc: '2025-10-26T01:00:00Z', kwh: 2 },
+          }),
+        ),
+      delete: (store: ReturnType<typeof makeStore>) =>
+        store.dispatch(
+          api.endpoints.deleteConsumptionReading.initiate({
+            id: 'a',
+            energyType: 'P+',
+            startUtc: '2025-10-26T01:00:00Z',
+          }),
+        ),
+      deleteRange: (store: ReturnType<typeof makeStore>) =>
+        store.dispatch(
+          api.endpoints.deleteConsumptionReadingRange.initiate({
+            id: 'a',
+            energyType: 'P+',
+            from: '2025-10-26',
+            to: '2025-10-26',
+          }),
+        ),
+    }
+    const successes = {
+      add: () =>
+        http.post(readingsUrl('a'), () =>
+          HttpResponse.json({ outcome: 'added', reading: null }, { status: 201 }),
+        ),
+      edit: () =>
+        http.put(readingsUrl('a'), () =>
+          HttpResponse.json({
+            startUtc: '2025-10-26T01:00:00+00:00',
+            resolutionMinutes: 60,
+            kwh: 2,
+            source: 'manual',
+            quality: 'measured',
+          }),
+        ),
+      delete: () => http.delete(readingsUrl('a'), () => new HttpResponse(null, { status: 204 })),
+      deleteRange: () =>
+        http.delete(`${readingsUrl('a')}/range`, () => HttpResponse.json({ deletedReadings: 3 })),
+    }
+    const failures = {
+      add: (status: number) =>
+        http.post(readingsUrl('a'), () => new HttpResponse(null, { status })),
+      edit: (status: number) =>
+        http.put(readingsUrl('a'), () => new HttpResponse(null, { status })),
+      delete: (status: number) =>
+        http.delete(readingsUrl('a'), () => new HttpResponse(null, { status })),
+      deleteRange: (status: number) =>
+        http.delete(`${readingsUrl('a')}/range`, () => new HttpResponse(null, { status })),
+    }
+
+    it('sends the energy type of a list request as P%2B', async () => {
+      const urls = countLists()
+      const store = signedInStore()
+
+      await store.dispatch(api.endpoints.listConsumptionReadings.initiate(listArg('a')))
+
+      expect(urls).toEqual([`${readingsUrl('a')}?energyType=P%2B&from=2025-10-26&to=2025-10-26`])
+    })
+
+    it.each(Object.keys(writes) as (keyof typeof writes)[])(
+      'refetches the readings after a successful %s',
+      async (name) => {
+        const urls = countLists()
+        server.use(successes[name]())
+        const store = signedInStore()
+        const subscription = store.dispatch(
+          api.endpoints.listConsumptionReadings.initiate(listArg('a')),
+        )
+        await subscription
+
+        await writes[name](store)
+
+        await vi.waitFor(() => {
+          expect(urls).toHaveLength(2)
+        })
+        subscription.unsubscribe()
+      },
+    )
+
+    it.each(
+      (Object.keys(writes) as (keyof typeof writes)[]).flatMap((name) =>
+        [404, 500].map((status) => [name, status] as const),
+      ),
+    )('leaves the readings alone after a %s that answers %i', async (name, status) => {
+      const urls = countLists()
+      server.use(failures[name](status))
+      const store = signedInStore()
+      const subscription = store.dispatch(
+        api.endpoints.listConsumptionReadings.initiate(listArg('a')),
+      )
+      await subscription
+
+      await writes[name](store)
+      await pause()
+
+      expect(urls).toHaveLength(1)
+      subscription.unsubscribe()
+    })
+
+    it('leaves the readings of another object alone after a write', async () => {
+      const urls = countLists()
+      server.use(successes.edit())
+      const store = signedInStore()
+      const subscription = store.dispatch(
+        api.endpoints.listConsumptionReadings.initiate(listArg('b')),
+      )
+      await subscription
+
+      await writes.edit(store)
+      await pause()
+
+      expect(urls).toHaveLength(1)
+      subscription.unsubscribe()
+    })
+
+    describe('after an import', () => {
+      const importArg = (dryRun: boolean) => ({
+        id: 'a',
+        importReadingsRequest: {
+          series: [],
+          permittedPowerKw: null,
+          conflictPolicy: 'overwrite' as const,
+          dryRun,
+        },
+      })
+      const importAnswer = (dryRun: boolean) => ({
+        dryRun,
+        newReadings: 0,
+        identicalReadings: 0,
+        differingReadings: 0,
+        differingManualReadings: 0,
+        writtenReadings: 0,
+        samples: [],
+        permittedPowerChange: null,
+      })
+
+      it('refetches the readings after a committed import', async () => {
+        const urls = countLists()
+        server.use(
+          http.post(`${objectsUrl}/a/imports`, () => HttpResponse.json(importAnswer(false))),
+        )
+        const store = signedInStore()
+        const subscription = store.dispatch(
+          api.endpoints.listConsumptionReadings.initiate(listArg('a')),
+        )
+        await subscription
+
+        await store.dispatch(api.endpoints.importConsumptionReadings.initiate(importArg(false)))
+
+        await vi.waitFor(() => {
+          expect(urls).toHaveLength(2)
+        })
+        subscription.unsubscribe()
+      })
+
+      it('leaves the readings alone after a dry run', async () => {
+        const urls = countLists()
+        server.use(
+          http.post(`${objectsUrl}/a/imports`, () => HttpResponse.json(importAnswer(true))),
+        )
+        const store = signedInStore()
+        const subscription = store.dispatch(
+          api.endpoints.listConsumptionReadings.initiate(listArg('a')),
+        )
+        await subscription
+
+        await store.dispatch(api.endpoints.importConsumptionReadings.initiate(importArg(true)))
+        await pause()
+
+        expect(urls).toHaveLength(1)
+        subscription.unsubscribe()
+      })
+
+      it('leaves the readings alone after a committed import that fails', async () => {
+        const urls = countLists()
+        server.use(
+          http.post(`${objectsUrl}/a/imports`, () => new HttpResponse(null, { status: 500 })),
+        )
+        const store = signedInStore()
+        const subscription = store.dispatch(
+          api.endpoints.listConsumptionReadings.initiate(listArg('a')),
+        )
+        await subscription
+
+        await store.dispatch(api.endpoints.importConsumptionReadings.initiate(importArg(false)))
+        await pause()
+
+        expect(urls).toHaveLength(1)
+        subscription.unsubscribe()
+      })
+    })
+  })
+
   describe('retry-after on errors', () => {
     const signInArg = { body: { email: 'a@b.test', password: 'x' } }
     const lockedOut = (retryAfter?: string) =>

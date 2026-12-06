@@ -1,0 +1,95 @@
+import Box from '@mui/material/Box'
+import Table from '@mui/material/Table'
+import TableCell from '@mui/material/TableCell'
+import TableContainer from '@mui/material/TableContainer'
+import TableHead from '@mui/material/TableHead'
+import TableRow from '@mui/material/TableRow'
+import type { RefObject } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { EnergyType, ReadingResponse } from '@wattwise/api-client'
+import type { ReadingRange } from '../schemas/reading-range-schema'
+import visuallyHiddenSx from '../utils/visually-hidden-sx'
+import ReadingsPage from './readings-page'
+import type { ReadingsPageState } from './readings-page'
+
+export interface ReadingsTablePage {
+  /** The page's place in the chain, from 1. */
+  index: number
+  /** The previous page's `nextCursor`; the first page has none. */
+  cursor: string | undefined
+  /** The Vilnius day the previous page ended on. */
+  previousDay: string | undefined
+}
+
+export interface ReadingsTableProps {
+  id: string
+  energyType: EnergyType
+  range: ReadingRange
+  /** The pages to show, in order; each starts where the one before ended. */
+  pages: ReadingsTablePage[]
+  compact: boolean
+  onPageState: (index: number, state: ReadingsPageState | undefined) => void
+  onOpenMenu: (reading: ReadingResponse, anchor: HTMLElement) => void
+  /** The scroll region, so the list can move the focus to it. */
+  regionRef: RefObject<HTMLDivElement | null>
+}
+
+// The readings as one table inside its own scrolling box: the fixed layout keeps an appended page
+// from measuring the earlier rows again. The pages are table bodies, one memoised component each.
+const ReadingsTable = ({
+  id,
+  energyType,
+  range,
+  pages,
+  compact,
+  onPageState,
+  onOpenMenu,
+  regionRef,
+}: ReadingsTableProps) => {
+  const { t } = useTranslation('consumption')
+  return (
+    <TableContainer
+      ref={regionRef}
+      role="region"
+      tabIndex={0}
+      aria-label={t('readings.table.label')}
+    >
+      <Table size="small" sx={{ tableLayout: 'fixed', '& th, & td': { overflowWrap: 'anywhere' } }}>
+        <TableHead>
+          <TableRow>
+            <TableCell scope="col">{t('readings.table.time')}</TableCell>
+            <TableCell scope="col" align="right" sx={{ width: compact ? '30%' : '25%' }}>
+              {t('readings.table.kwh')}
+            </TableCell>
+            {compact ? null : (
+              <TableCell scope="col" sx={{ width: '30%' }}>
+                {t('readings.table.source')}
+              </TableCell>
+            )}
+            <TableCell scope="col" sx={{ width: '4.5rem' }}>
+              <Box component="span" sx={visuallyHiddenSx}>
+                {t('readings.table.actions')}
+              </Box>
+            </TableCell>
+          </TableRow>
+        </TableHead>
+        {pages.map((page) => (
+          <ReadingsPage
+            key={page.index}
+            id={id}
+            energyType={energyType}
+            range={range}
+            cursor={page.cursor}
+            index={page.index}
+            previousDay={page.previousDay}
+            compact={compact}
+            onState={onPageState}
+            onOpenMenu={onOpenMenu}
+          />
+        ))}
+      </Table>
+    </TableContainer>
+  )
+}
+
+export default ReadingsTable

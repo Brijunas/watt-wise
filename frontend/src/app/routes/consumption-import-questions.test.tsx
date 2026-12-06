@@ -20,6 +20,7 @@ import {
   installImportsApi,
   pickFile,
   renderImport,
+  firstStatus,
 } from '@/testing/consumption-import'
 import { namas2Id } from '@/testing/mocks/handlers/consumption-objects'
 import { routes } from '../router'
@@ -44,7 +45,7 @@ const focusIsIn = async (element: HTMLElement) => {
   })
 }
 
-const status = () => screen.getByRole('status')
+const status = firstStatus
 
 const radio = (dialog: HTMLElement, name: string) =>
   within(dialog).getByRole<HTMLInputElement>('radio', { name })

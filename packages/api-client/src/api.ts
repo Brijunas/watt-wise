@@ -5,7 +5,13 @@ import { generatedApi } from './generated/api'
 
 export type {
   AboutResponse,
+  AddReadingRequest,
   ConsumptionObjectResponse,
+  ManualReadingOutcome,
+  ReadingQuality,
+  ReadingResponse,
+  ReadingsPageResponse,
+  ReadingSource,
   EnergyType,
   ConflictPolicy,
   GetAboutApiResponse,
@@ -47,7 +53,7 @@ const withRetryAfter = (
 // The session endpoints also keep `@wattwise/core`'s session state in step: the access token a
 // sign-in or password change returns is stored, and a sign-out clears it and the API cache.
 export const api = generatedApi.enhanceEndpoints({
-  addTagTypes: ['About', 'Session', 'ConsumptionObject'],
+  addTagTypes: ['About', 'Session', 'ConsumptionObject', 'Reading'],
   endpoints: {
     getAbout: { providesTags: ['About'] },
     // There is no GET by id: the list is the one source, so every write invalidates it.
@@ -57,11 +63,36 @@ export const api = generatedApi.enhanceEndpoints({
     deleteConsumptionObject: { invalidatesTags: [{ type: 'ConsumptionObject', id: 'LIST' }] },
     // A committed import may change the object's permitted power. RTK Query invalidates on a
     // failure too, so the result is checked: a dry run or a failed request leaves the list alone.
+    // It also changes the object's readings.
     importConsumptionReadings: {
       invalidatesTags: (result, _error, arg) =>
         result !== undefined && !arg.importReadingsRequest.dryRun
-          ? [{ type: 'ConsumptionObject', id: 'LIST' }]
+          ? [
+              { type: 'ConsumptionObject', id: 'LIST' },
+              { type: 'Reading', id: arg.id },
+            ]
           : [],
+    },
+    // Every page of an object's readings, whatever its range or energy type, carries the object's
+    // tag. A write invalidates it only on success: RTK Query invalidates on a failure too.
+    listConsumptionReadings: {
+      providesTags: (_result, _error, arg) => [{ type: 'Reading', id: arg.id }],
+    },
+    addConsumptionReading: {
+      invalidatesTags: (result, _error, arg) =>
+        result === undefined ? [] : [{ type: 'Reading', id: arg.id }],
+    },
+    editConsumptionReading: {
+      invalidatesTags: (result, _error, arg) =>
+        result === undefined ? [] : [{ type: 'Reading', id: arg.id }],
+    },
+    deleteConsumptionReading: {
+      invalidatesTags: (result, _error, arg) =>
+        result === undefined ? [] : [{ type: 'Reading', id: arg.id }],
+    },
+    deleteConsumptionReadingRange: {
+      invalidatesTags: (result, _error, arg) =>
+        result === undefined ? [] : [{ type: 'Reading', id: arg.id }],
     },
     // The answer starts the session only if nothing changed it since the request was sent: a late
     // answer can't undo a sign-out or replace a newer sign-in.
@@ -188,4 +219,9 @@ export const {
   useUpdateConsumptionObjectMutation,
   useDeleteConsumptionObjectMutation,
   useImportConsumptionReadingsMutation,
+  useListConsumptionReadingsQuery,
+  useAddConsumptionReadingMutation,
+  useEditConsumptionReadingMutation,
+  useDeleteConsumptionReadingMutation,
+  useDeleteConsumptionReadingRangeMutation,
 } = api

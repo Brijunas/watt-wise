@@ -3,7 +3,7 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import type { ConsumptionObjectResponse, PermittedPowerChangeResponse } from '@wattwise/api-client'
@@ -13,6 +13,7 @@ import ConsumptionObjectFormDialog from './consumption-object-form-dialog'
 import DeleteConsumptionObjectDialog from './delete-consumption-object-dialog'
 import ImportedNotice from './imported-notice'
 import PageHeading from './page-heading'
+import ReadingsRegion from './readings-region'
 
 export interface ConsumptionObjectDetailsProps {
   object: ConsumptionObjectResponse
@@ -29,7 +30,7 @@ export interface ConsumptionObjectDetailsProps {
 type Dialogs = 'edit' | 'delete' | null
 
 // One object's page: its permitted power, the Import link (the page's one primary button), Edit
-// and Delete in dialogs, and the readings region (the readings list arrives with S7.8).
+// and Delete in dialogs, and the readings region.
 const ConsumptionObjectDetails = ({
   object,
   focusHeading,
@@ -39,7 +40,6 @@ const ConsumptionObjectDetails = ({
 }: ConsumptionObjectDetailsProps) => {
   const { t } = useTranslation('consumption')
   const navigate = useNavigate()
-  const readingsHeadingId = useId()
   const powerText = usePermittedPowerText()
   const [dialog, setDialog] = useState<Dialogs>(null)
 
@@ -83,12 +83,7 @@ const ConsumptionObjectDetails = ({
           </Stack>
         </CardContent>
       </Card>
-      <Stack component="section" spacing={1} aria-labelledby={readingsHeadingId}>
-        <Typography component="h2" variant="h2" id={readingsHeadingId}>
-          {t('object.readings')}
-        </Typography>
-        <Typography color="text.secondary">{t('object.readingsPlaceholder')}</Typography>
-      </Stack>
+      <ReadingsRegion objectId={object.id} />
       {dialog === 'edit' ? (
         <ConsumptionObjectFormDialog object={object} onClose={closeDialog} onSaved={closeDialog} />
       ) : null}

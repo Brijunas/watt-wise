@@ -24,6 +24,8 @@ const keys: Record<ValidationKey, true> = {
   number: true,
   maxDecimals: true,
   positive: true,
+  rangeOrder: true,
+  rangeTooLong: true,
 }
 
 const separator = '|'
