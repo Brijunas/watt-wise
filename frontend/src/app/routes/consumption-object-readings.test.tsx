@@ -364,6 +364,32 @@ describe.each(languages)('Readings table in %s', (language) => {
     ])
   })
 
+  it('keeps the comma of an estimated source inside a span that does not break, then the word', async () => {
+    pinToday()
+    installReadingsApi(sourceDay())
+    render(language, 900)
+    const section = await readingsSection(t.region)
+    await waitForRows(section, 3)
+
+    const cell = within(section).getAllByRole('row')[4]?.querySelectorAll('td')[1]
+    const span = cell?.querySelector('span')
+    expect([
+      span?.textContent,
+      span === null || span === undefined ? '' : getComputedStyle(span).whiteSpace,
+      cell?.textContent,
+    ]).toEqual([t.estimatedFirst, 'nowrap', t.estimated])
+  })
+
+  it('makes the table region the containing block of the hidden Actions header', async () => {
+    pinToday()
+    installReadingsApi(sourceDay())
+    render(language, 900)
+    const section = await readingsSection(t.region)
+    await waitForRows(section, 3)
+
+    expect(getComputedStyle(tableRegion(section)).position).toBe('relative')
+  })
+
   it.each(['UTC', 'Europe/Vilnius'])(
     'lists the 25 hours of the autumn clock change with their zones when the machine is in %s',
     async (zone) => {

@@ -52,7 +52,8 @@
     "source": {
       "imported": "Importuotas",
       "manual": "Rankinis",
-      "estimated": "{{source}}, įvertintas"
+      "withComma": "{{source}},",
+      "estimated": "įvertintas"
     },
     "rowActions": "Veiksmai: {{time}}",
     "addDialog": {

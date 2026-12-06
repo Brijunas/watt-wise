@@ -53,15 +53,27 @@ const ReadingsTable = ({
       role="region"
       tabIndex={0}
       aria-label={t('readings.table.label')}
+      // The box is the containing block of the hidden Actions header, which is `position: absolute`:
+      // without it the span sits outside the box and the whole page scrolls sideways.
+      sx={{ position: 'relative' }}
     >
       {/* Fixed layout, so an appended page doesn't measure the earlier rows again, with column widths
           and a minimum width in rem: at a large text size the table is wider than its box and the
           box scrolls, instead of squeezing the columns to a character a line. */}
-      <Table size="small" sx={{ tableLayout: 'fixed', minWidth: compact ? '18rem' : '30rem' }}>
+      {/* Cells pad 8px sideways under 600px: at 320px and normal text the time column then holds the
+          longest word of a source ("Importuotas") whole. */}
+      <Table
+        size="small"
+        sx={{
+          tableLayout: 'fixed',
+          minWidth: compact ? '18rem' : '30rem',
+          '& th, & td': { px: { xs: 1, sm: 2 } },
+        }}
+      >
         <TableHead>
           <TableRow>
             <TableCell scope="col">{t('readings.table.time')}</TableCell>
-            <TableCell scope="col" align="right" sx={{ width: '7rem' }}>
+            <TableCell scope="col" align="right" sx={{ width: compact ? '6rem' : '7rem' }}>
               {t('readings.table.kwh')}
             </TableCell>
             {compact ? null : (
@@ -69,7 +81,7 @@ const ReadingsTable = ({
                 {t('readings.table.source')}
               </TableCell>
             )}
-            <TableCell scope="col" sx={{ width: '4.5rem' }}>
+            <TableCell scope="col" sx={{ width: compact ? '4rem' : '4.5rem' }}>
               <Box component="span" sx={visuallyHiddenSx}>
                 {t('readings.table.actions')}
               </Box>

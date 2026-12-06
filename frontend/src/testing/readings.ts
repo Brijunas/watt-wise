@@ -165,6 +165,7 @@ export const readingsText = {
     imported: 'Imported',
     manual: 'Manual',
     estimated: 'Imported, estimated',
+    estimatedFirst: 'Imported,',
     emptyNone: 'No P+ readings yet. Import an ESO file or add one by hand.',
     emptyNoneMinus: 'No P- readings yet. Import an ESO file or add one by hand.',
     emptyRange: 'No readings in this range.',
@@ -206,6 +207,7 @@ export const readingsText = {
     imported: 'Importuotas',
     manual: 'Rankinis',
     estimated: 'Importuotas, įvertintas',
+    estimatedFirst: 'Importuotas,',
     emptyNone: 'P+ rodmenų dar nėra. Importuokite ESO failą arba pridėkite rodmenį rankiniu būdu.',
     emptyNoneMinus:
       'P- rodmenų dar nėra. Importuokite ESO failą arba pridėkite rodmenį rankiniu būdu.',

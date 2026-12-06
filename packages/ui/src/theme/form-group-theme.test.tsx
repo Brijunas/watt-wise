@@ -32,10 +32,10 @@ const segmented = (group: string, options: readonly string[], row = true) => (
   </RadioGroup>
 )
 
-// The emitted rules that turn a RadioGroup row into a pill track (the ones that make it `inline-flex`).
+// The emitted rules that turn a RadioGroup row into a pill track (the ones that make it a 32rem-wide flex row).
 const trackSelectors = () =>
-  (emittedCss().match(/[^{}]+\{[^{}]*display:inline-flex[^{}]*\}/g) ?? []).flatMap((rule) =>
-    rule.slice(0, rule.indexOf('{')).split(','),
+  (emittedCss().match(/[^{}]+\{[^{}]*display:flex;[^{}]*max-width:32rem[^{}]*\}/g) ?? []).flatMap(
+    (rule) => rule.slice(0, rule.indexOf('{')).split(','),
   )
 
 const isChecked = (name: string) => {
@@ -202,14 +202,27 @@ describe('segmented RadioGroup row', () => {
     expect([unchecked?.matches(selector), checked?.matches(selector)]).toEqual([true, false])
   })
 
-  it('keeps the track inside its container, wrapping the pills, each stretched, centred and shrinkable', () => {
+  it('gives the track the width it is offered up to 32rem, wrapping only when a word cannot fit, each pill sharing the row equally and centred', () => {
     const track = at(variantStyle(rootStyle('MuiFormGroup'), { row: true }), '&.MuiRadioGroup-root')
+    const pill = at(track, '& .MuiFormControlLabel-root')
 
-    expect(track).toMatchObject({ maxWidth: '100%', flexWrap: 'wrap' })
-    expect(at(track, '& .MuiFormControlLabel-root')).toMatchObject({
-      flex: '1 1 auto',
-      minWidth: 0,
-      justifyContent: 'center',
+    expect(track).toMatchObject({
+      display: 'flex',
+      width: '100%',
+      maxWidth: '32rem',
+      flexWrap: 'wrap',
     })
+    expect(pill).toMatchObject({ flex: '1 1 0', justifyContent: 'center' })
+    expect(pill).not.toHaveProperty('minWidth')
+  })
+
+  it('rounds the track concentrically with its pills: the pill radius plus the track padding', () => {
+    const track = at(variantStyle(rootStyle('MuiFormGroup'), { row: true }), '&.MuiRadioGroup-root')
+    const pill = at(track, '& .MuiFormControlLabel-root')
+
+    expect([track.borderRadius, pill.borderRadius]).toEqual([
+      'calc(calc(5.5 * var(--mui-spacing, 8px)) / 2 + calc(0.5 * var(--mui-spacing, 8px)))',
+      'calc(calc(5.5 * var(--mui-spacing, 8px)) / 2)',
+    ])
   })
 })

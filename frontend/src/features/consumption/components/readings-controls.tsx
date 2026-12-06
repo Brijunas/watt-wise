@@ -128,7 +128,15 @@ const ReadingsControls = ({
                 name="to"
                 label={t('readings.range.to')}
               />
-              <Button type="submit" variant="outlined" sx={{ flexShrink: 0 }}>
+              <Button
+                type="submit"
+                variant="outlined"
+                // From 600px the button is as tall as the 56px date fields beside it.
+                sx={(theme) => ({
+                  flexShrink: 0,
+                  [theme.breakpoints.up('sm')]: { height: theme.spacing(7) },
+                })}
+              >
                 {t('readings.range.show')}
               </Button>
             </Stack>

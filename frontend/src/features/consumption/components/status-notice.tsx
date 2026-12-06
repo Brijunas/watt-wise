@@ -46,8 +46,8 @@ const StatusNotice = ({ text, spaced = false, sticky = false }: StatusNoticeProp
     }
     const root = document.documentElement
     const apply = () => {
-      // The notice's own top offset (one spacing step) plus one more step of room below it.
-      root.style.scrollPaddingTop = `calc(var(--ww-shell-inset-top, 0px) + ${gap} + ${gap} + ${String(notice.offsetHeight)}px)`
+      // The notice's height (its top strip included) plus one spacing step of room below it.
+      root.style.scrollPaddingTop = `calc(var(--ww-shell-inset-top, 0px) + ${gap} + ${String(notice.offsetHeight)}px)`
     }
     apply()
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(apply)
@@ -58,29 +58,36 @@ const StatusNotice = ({ text, spaced = false, sticky = false }: StatusNoticeProp
     }
   }, [covering, gap])
 
+  const alert =
+    shownText === undefined ? null : (
+      <Alert severity="success" role="none" sx={spaced ? { mt: 2 } : undefined}>
+        {shownText}
+      </Alert>
+    )
+
+  if (!sticky) {
+    return <div role="status">{alert}</div>
+  }
   return (
     <Box
       ref={noticeRef}
       role="status"
-      sx={
-        sticky
-          ? {
-              position: 'sticky',
-              // Below the shell's fixed bars, whose height the shell publishes.
-              top: `calc(var(--ww-shell-inset-top, 0px) + ${gap})`,
-              zIndex: 1,
-              // The Alert's tint is see-through: rows must not show behind it.
-              backgroundColor: 'background.paper',
-              borderRadius: (theme) => theme.vars.shape.radius.panel,
-            }
-          : undefined
-      }
+      sx={{
+        position: 'sticky',
+        // Directly under the shell's fixed bars, whose height the shell publishes. The strip above
+        // the notice is the page background, so no row shows through it.
+        top: 'var(--ww-shell-inset-top, 0px)',
+        zIndex: 1,
+        backgroundColor: 'background.default',
+        paddingTop: shownText === undefined ? 0 : gap,
+      }}
     >
-      {shownText === undefined ? null : (
-        <Alert severity="success" role="none" sx={spaced ? { mt: 2 } : undefined}>
-          {shownText}
-        </Alert>
-      )}
+      {/* The Alert's tint is see-through: rows must not show behind it either. */}
+      <Box
+        sx={{ backgroundColor: 'background.paper', borderRadius: (t) => t.vars.shape.radius.panel }}
+      >
+        {alert}
+      </Box>
     </Box>
   )
 }

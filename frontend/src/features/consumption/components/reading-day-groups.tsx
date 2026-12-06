@@ -33,7 +33,21 @@ const ReadingDayGroups = ({ groups, compact, onOpenMenu }: ReadingDayGroupsProps
   const columns = compact ? 3 : 4
   const sourceText = (reading: ReadingResponse) => {
     const source = t(`readings.source.${reading.source}`)
-    return reading.quality === 'estimated' ? t('readings.source.estimated', { source }) : source
+    if (reading.quality !== 'estimated') {
+      return source
+    }
+    // "Source, estimated": the comma stays with the source word, which never breaks, so a line
+    // can't start with it.
+    // `withComma` and `estimated` are two halves of one phrase, rendered in this order
+    // ("Imported, estimated"): a translation must keep the comma in `withComma` and not reorder them.
+    return (
+      <>
+        <Box component="span" sx={{ whiteSpace: 'nowrap' }}>
+          {t('readings.source.withComma', { source })}
+        </Box>{' '}
+        {t('readings.source.estimated')}
+      </>
+    )
   }
 
   return groups.map((group) => {

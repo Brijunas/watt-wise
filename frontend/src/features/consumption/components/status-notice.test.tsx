@@ -30,6 +30,12 @@ const text = {
   lt: 'Rodmuo 03:00 pridėjimas baigtas.',
 }
 
+// The status element's text and the number of Alerts in it: nothing at all when it has no text.
+const contentOf = (status: HTMLElement) => [
+  status.textContent,
+  status.querySelectorAll('.MuiAlert-root').length,
+]
+
 const padding = () => document.documentElement.style.scrollPaddingTop
 
 afterEach(() => {
@@ -49,7 +55,7 @@ describe.each(languages)('StatusNotice in %s', (language) => {
   it('shows an empty status with no text', () => {
     renderWithProviders(<StatusNotice text={undefined} sticky />, { language })
 
-    expect(screen.getByRole('status').innerHTML).toBe('')
+    expect(contentOf(screen.getByRole('status'))).toEqual(['', 0])
   })
 
   it('sticks under the shell bars: position sticky and a top from the shell inset', () => {
@@ -61,8 +67,23 @@ describe.each(languages)('StatusNotice in %s', (language) => {
       .join('\n')
     expect([
       getComputedStyle(screen.getByRole('status')).position,
-      css.includes('top:calc(var(--ww-shell-inset-top, 0px) + var(--mui-spacing))'),
+      css.includes('top:var(--ww-shell-inset-top, 0px)'),
     ]).toEqual(['sticky', true])
+  })
+
+  it('has no top strip without text, and a page-background strip above the Alert with text', async () => {
+    const view = renderWithProviders(<StatusNotice text={undefined} sticky />, { language })
+    const without = getComputedStyle(screen.getByRole('status')).paddingTop
+    view.unmount()
+    renderWithProviders(<StatusNotice text={text[language]} sticky />, { language })
+    await waitFor(() => {
+      expect(screen.getByRole('status').textContent).toBe(text[language])
+    })
+
+    expect([without, getComputedStyle(screen.getByRole('status')).paddingTop]).toEqual([
+      '0px',
+      '8px',
+    ])
   })
 
   it('does not stick when it is not sticky', () => {
@@ -128,7 +149,7 @@ describe.each(languages)('StatusNotice in %s', (language) => {
   it('leaves the scroll padding alone while a sticky notice has no text', () => {
     renderWithProviders(<StatusNotice text={undefined} sticky />, { language })
 
-    expect([padding(), screen.getByRole('status').innerHTML]).toEqual(['', ''])
+    expect([padding(), contentOf(screen.getByRole('status'))]).toEqual(['', ['', 0]])
   })
 
   it('clears the scroll padding when the notice goes away', async () => {

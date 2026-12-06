@@ -50,7 +50,8 @@
     "source": {
       "imported": "Imported",
       "manual": "Manual",
-      "estimated": "{{source}}, estimated"
+      "withComma": "{{source}},",
+      "estimated": "estimated"
     },
     "rowActions": "Actions for {{time}}",
     "addDialog": {
