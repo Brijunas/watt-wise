@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
 import TableCell from '@mui/material/TableCell'
@@ -62,7 +63,9 @@ const ConflictSamples = ({ samples }: ConflictSamplesProps) => {
   return (
     <TableContainer role="region" tabIndex={0} aria-label={t('import.conflict.samplesCaption')}>
       <Table size="small">
-        <caption>{t('import.conflict.samplesCaption')}</caption>
+        <Box component="caption" sx={{ '&&': { captionSide: 'top' } }}>
+          {t('import.conflict.samplesCaption')}
+        </Box>
         <TableHead>
           <TableRow>
             <TableCell>{t('import.conflict.energyType')}</TableCell>

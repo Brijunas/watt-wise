@@ -48,7 +48,8 @@ export const formGroupTheme: ThemeOptions['components'] = {
                   padding: theme.spacing(0, 2),
                   borderRadius: `calc(${theme.spacing(5.5)} / 2)`,
                   color: theme.vars.palette.text.secondary,
-                  [`& .${formControlLabelClasses.label}`]: { fontWeight: 700 },
+                  // A wrapped label is centred like a one-line one (the label inherits `start`).
+                  [`& .${formControlLabelClasses.label}`]: { fontWeight: 700, textAlign: 'center' },
                   [`& .${radioClasses.root}`]: {
                     position: 'absolute',
                     inset: 0,

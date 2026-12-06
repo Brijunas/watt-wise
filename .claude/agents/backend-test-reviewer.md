@@ -72,6 +72,13 @@ says:
   by Stryker.
 - Never a whole-project run; the orchestrator runs those.
 
+Before you report a mutant as a survivor, check it in the run's own output
+(`backend/StrykerOutput/<Project>/reports/mutation-report.json`, or the HTML report): the file and
+line, the mutator, the exact literal or operator that changed and its status (Survived, NoCoverage,
+Killed, Ignored). Read the code at that line; a mutant you haven't seen in the report, or that is
+`Killed`, is not a survivor. A repository or read port with no test in
+`WattWise.Infrastructure.IntegrationTests` is a missing case, whatever other tests reach it.
+
 List the surviving mutants. If Stryker isn't set up, say so, and list by hand the mutations of the
 changed production code that no test would catch.
 
@@ -79,7 +86,8 @@ changed production code that no test would catch.
 
 - Read files with Read.
 - Start Stryker and the test runs with Bash `run_in_background` and act on the completion
-  notification. Never poll with `until … sleep` loops or repeated `tail`.
+  notification. Never poll with `until … sleep` loops or repeated `tail`. Wait for or stop every
+  background command before your final report: a hand-back with a job still running loses the report.
 - Wait for your own Stryker run to finish before you report, and send exactly one final report. An
   early hand-back ("not delivered yet") loses the review.
 - Run one Stryker project at a time and nothing else alongside it: concurrent builds or Docker runs

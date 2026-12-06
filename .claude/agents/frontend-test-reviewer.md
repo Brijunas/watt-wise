@@ -67,7 +67,8 @@ test is missing or weak. Run it on every review, always scoped, as "Mutation tes
 options, several files as one comma-separated `--mutate "a,b"`, recovery after a killed run).
 
 - One workspace per run, from the repo root, for each workspace whose production code changed.
-  `--mutate` names the changed source files (relative to the workspace), not the tests.
+  `--mutate` names the changed production files only (relative to the workspace), as one comma
+  list or with `!**/*.test.ts`: a `src/<dir>/*.ts` glob also mutates the tests.
 - The run mutates the files in place: read files after the run, never during it, and expect nobody
   else to run tests, lint or `format:check` meanwhile. You never write, the restore included: after
   a killed run, report that the tree has instrumented files. The orchestrator restores them from
@@ -75,6 +76,8 @@ options, several files as one comma-separated `--mutate "a,b"`, recovery after a
 - A fresh output folder for every run. A run that reports 0 % with no killed mutants is a bad run:
   rerun it from a clean folder.
 - Never a whole-workspace run; the orchestrator runs those.
+- Before you report a survivor, check the StrykerJS JSON report yourself (`coveredBy`, `killedBy`,
+  the exact literal and column of the mutant); don't report from the HTML summary or from memory.
 - A surviving mutant in changed code is should-fix unless it is equivalent (the mutation can't change
   observable behavior). Name the equivalence and explain it; "hard to test" is not equivalence.
 - A surviving mutant on a line the story didn't touch is old debt: mark it "old debt", so the

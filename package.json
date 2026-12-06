@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run --config eslint/vitest.config.js && node --test tools/ && pnpm -r --if-present run test",
+    "test:serial": "vitest run --config eslint/vitest.config.js && node --test tools/ && pnpm -r --workspace-concurrency=1 --if-present run test",
     "typecheck": "tsc -p tools && pnpm -r --if-present run typecheck",
     "build": "pnpm -r --if-present run build",
     "generate:api": "dotnet build backend/src/WattWise.Api && pnpm --filter @wattwise/api-client generate"

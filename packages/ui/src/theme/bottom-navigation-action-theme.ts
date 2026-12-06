@@ -35,10 +35,12 @@ export const bottomNavigationActionTheme: ThemeOptions['components'] = {
         },
       }),
       // The label wraps inside the bar and keeps 12px when selected (MUI grows it to 14px), so
-      // choosing an item does not reflow the bar.
+      // choosing an item does not reflow the bar. A label that doesn't fit (larger text) hyphenates
+      // in the page's language, like the rail's, and breaks inside the word only as a last resort.
       label: ({ theme }) => ({
         textAlign: 'center',
-        overflowWrap: 'anywhere',
+        hyphens: 'auto',
+        overflowWrap: 'break-word',
         [`&.${bottomNavigationActionClasses.selected}`]: {
           fontSize: theme.typography.pxToRem(12),
         },

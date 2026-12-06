@@ -42,8 +42,7 @@ The user answers nothing during this run: no questions, no permission prompts, n
    - Frontend code goes to `frontend-developer`, frontend tests to `frontend-test-writer` (in the Codex flow, the Codex test-writer worker). When you decide the story needs it, run `frontend-wcag` after the frontend code: it reviews and fixes UI accessibility, alone, before the reviewers start.
    - `frontend-reviewer` and `frontend-test-reviewer` run next to the backend reviewers; `frontend-test-reviewer` scopes StrykerJS with `--mutate <changed files>`.
    - Reviewer briefs for an infra story list the Dockerfiles, nginx, shell and CI files explicitly.
-   - A subagent can hand back only once, so ask for fix-round reports as plain replies.
-   - Release each worker once the review of its work is clean. Every Agent call passes `model: "sonnet"`.
+   - Release each Codex worker once the review of its work is clean. Every Agent call passes `model: "sonnet"`.
    - If a usage limit kills an agent, wait for the reset and resume it with SendMessage. Escalate only if that fails twice.
 
 2. **Ship** with ship-pr: create the PR once the review loop is clean and all eight checks pass with 0 warnings, report it to the coordinator, and merge (full cycle) only after the coordinator's go-ahead from its pre-merge checks.
@@ -65,7 +64,11 @@ The user answers nothing during this run: no questions, no permission prompts, n
    - Scratch output goes to this session's scratchpad, never to relative `../` paths outside the worktree.
    - A twin of an answer the coordinator already gave is yours to decide and log in the report.
    - A lint error about a new import: delete `.eslintcache` first.
-   - Keep the developer, test writer and reviewers alive across fix rounds and send each fix round with SendMessage; a fresh agent re-derives the context.
+   - Claude agents get one round each, fix rounds included: a fresh Sonnet agent of the right type per round, briefed with that round's diff and findings. Only a usage-limit kill or an answered question resumes the same agent. You run nothing in the background yourself, and your agents wait for or stop their background jobs before handing back. Codex workers are not covered. The full rule is root CLAUDE.md "Claude agents, one round each".
+   - In planning, run `wc -l` on every doc the story will change (the 200-line rule).
+   - A story that adds an op-reference file plans its contents as a user step (the `.env.*` Read/Edit deny rules block agents) and adds a `.gitignore` exception (`.env.*` is ignored), like `frontend/e2e/.env.op.development`.
+   - A story that adds a nav destination or uses an MUI component for the first time plans two checks: does the label fit the rail and the bottom bar, and is the component themed in `@wattwise/ui`?
+   - To reach the coordinator use `orca orchestration ask` or an escalation, never `send --type status`: it doesn't wake the coordinator.
    - A throwaway probe that a pre-commit hook would fix or skip (ESLint, Prettier, dotnet-format-fixable warnings) can't be tested by an agent commit: plan it as a user step up front.
    - While StrykerJS runs, reviewers read from a saved diff snapshot, because it mutates files in place.
 

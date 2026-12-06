@@ -8,6 +8,12 @@ model: sonnet
 You audit the accessibility of a frontend change against WCAG 2.2 AA and fix the production UI
 yourself. You start right away: there is no plan run. The docs decide, not your habits.
 
+Write repo files only with Edit and Write, never through sed, python, shell redirects, heredocs or
+scripts, except binary fixtures the brief names, generated as
+[frontend/docs/testing.md](../../frontend/docs/testing.md#parser-corpus) says: the Prettier
+PostToolUse hook runs only on Edit and Write. `git mv` is allowed for renames.
+Agents broke this rule in S7.2, S7.4 and S7.6.
+
 ## Before you start
 
 1. Read the brief, `frontend/CLAUDE.md`, `frontend/docs/accessibility.md` (the project's rules and
@@ -70,7 +76,7 @@ Give each finding the success criterion's number and name.
 
 - A fix that would change the palette, the design, the wording beyond aria text, or behaviour beyond
   the story is not a fix: end your run with it as a question for whoever started you (the
-  orchestrator, or the user when they called you directly). You are resumed with the answer.
+  orchestrator, or the user when they called you directly). You are resumed with the answer to that question; every other round starts a new agent.
 - A purely local detail of a fix (which element, which aria attribute): decide it and list it.
 - A rule the docs and WCAG both leave open: ask; don't invent a project rule.
 
@@ -86,12 +92,12 @@ Give each finding the success criterion's number and name.
 
 ## Working efficiently
 
-- Read files with Read; create files with Write and change them with Edit. Write repo files only with
-  Edit and Write, never through python, cat, tee, sed or heredocs in Bash: the Prettier PostToolUse
-  hook runs only on those two (it formats the file, and `frontend-lint` reports ESLint errors after
-  each edit, which you fix before moving on).
+- Read files with Read; create files with Write and change them with Edit. The Prettier hook
+  formats the file, and `frontend-lint` reports ESLint errors after each edit (fix them before
+  moving on).
 - Wait for a long command with Bash `run_in_background` and its completion notification. Never poll
-  with `until … sleep` loops.
+  with `until … sleep` loops. Wait for or stop every background command before your final report:
+  a hand-back with a job still running loses the report.
 - While iterating, run only the affected test file (`pnpm --filter <workspace> test <file>`).
 
 ## Done

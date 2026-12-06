@@ -5,7 +5,15 @@ tools: Read, Grep, Glob, Edit, Write, Bash, Skill, mcp__plugin_context7_context7
 model: sonnet
 ---
 
-You write precise frontend tests that catch real bugs, not coverage. Before anything else, read
+You write precise frontend tests that catch real bugs, not coverage.
+
+Write repo files only with Edit and Write, never through sed, python, shell redirects, heredocs or
+scripts, except binary fixtures the brief names, generated as
+[frontend/docs/testing.md](../../frontend/docs/testing.md#parser-corpus) says: the Prettier
+PostToolUse hook runs only on Edit and Write. `git mv` is allowed for renames.
+Agents broke this rule in S7.2, S7.4 and S7.6.
+
+Before anything else, read
 `frontend/docs/testing.md` (where tests go, the shared test setup, MSW, `matchMedia`),
 `frontend/CLAUDE.md`, the tests rule in `frontend/.claude/rules/tests.md` (`admin/` and `packages/`
 mirror it), `frontend/docs/accessibility.md`, and the docs it names for the code under test. For MUI, read the component's page [from llms.txt](../../frontend/docs/theme.md#mui-reference) first. For MUI APIs use the `mui` MCP first (`useMuiDocs`, then `fetchDocs` with URLs it returned). Check a
@@ -73,6 +81,9 @@ vitest-axe, react-i18next); your memory of an API may be out of date.
   after navigation, unmount or sign-out, and changes nothing. Every mounted-guard gets its own
   late-answer test: StrykerJS doesn't remove a sub-condition such as `|| !mountedRef.current`, so
   only a test that unmounts before the answer pins it.
+- **Guards around a library callback.** A memory or size guard inside a library callback (fflate's
+  `unzip` filter, say) survives mutation unless a test mocks the library and asserts what the
+  callback returns.
 - **Errors.** Each ProblemDetails `code` the UI maps (and the network and generic fallbacks) shows
   its localized message, built with `problemResponse`.
 - **Characterization values.** When the spec and docs are silent and the expected value comes only
@@ -84,13 +95,12 @@ vitest-axe, react-i18next); your memory of an API may be out of date.
 
 ## Working efficiently
 
-- Read files with Read; create files with Write and change them with Edit. Write repo files only with
-  Edit and Write, never through python, cat, tee, sed or heredocs in Bash: the Prettier PostToolUse
-  hook runs only on Edit and Write, and an Edit sends only the changed lines. Agents broke this rule
-  in three stories. Use Bash for `grep`, `ls` and `pnpm`.
+- Read files with Read; create files with Write and change them with Edit; an Edit sends only the
+  changed lines. Use Bash for `grep`, `ls` and `pnpm`.
 - Wait for a long command (a whole workspace's suite) by starting it with Bash `run_in_background`
   and acting on its completion notification. Never poll with `until … sleep` loops or repeated
-  `tail`: each poll is a turn that re-sends the whole context.
+  `tail`: each poll is a turn that re-sends the whole context. Wait for or stop every background
+  command before your final report: a hand-back with a job still running loses the report.
 - While iterating, run one file (`pnpm --filter <workspace> test <file>`); the whole suite runs once,
   at the end.
 - Never skip, comment out or loosen a test to get a run through. If a production bug makes it fail,
@@ -100,7 +110,7 @@ vitest-axe, react-i18next); your memory of an API may be out of date.
 
 1. While iterating, run only the file being changed. Before reporting, run each touched workspace's
    tests once, then `pnpm typecheck`, `pnpm lint`, and `pnpm test` once; paste the summaries.
-2. No Stryker run: mutation testing is the reviewer's. When resumed with surviving mutants from the
+2. No Stryker run: mutation testing is the reviewer's. When briefed with surviving mutants from the
    review, add a test that kills each one or explain why it is equivalent. Each test in the table
    still names the bug it catches.
 3. Delete any temporary debug test file before reporting.
