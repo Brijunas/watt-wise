@@ -109,9 +109,11 @@ const ReadingsControls = ({
               })(event)
             }}
           >
+            {/* `direction`, not `sx` flexDirection: Stack spaces its children from `direction`. */}
             <Stack
+              direction={{ xs: 'column', sm: 'row' }}
               spacing={2}
-              sx={{ flexDirection: { xs: 'column', sm: 'row' }, alignItems: { sm: 'flex-start' } }}
+              sx={{ alignItems: { sm: 'flex-start' } }}
             >
               <FormTextField
                 {...dateField}

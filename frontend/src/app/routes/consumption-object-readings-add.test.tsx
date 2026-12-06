@@ -60,7 +60,7 @@ const add = {
     added20: 'Reading added for Oct 20, 2025, 10:00 AM GMT+3.',
     objectGone: 'This object no longer exists.',
     s7: 'Showing 7 of 7 readings',
-    kwh125: '12.5',
+    kwh125: '12.500',
   },
   lt: {
     title: 'Pridėti rodmenį',
@@ -86,7 +86,7 @@ const add = {
     added20: 'Rodmuo pridėtas: 2025-10-20 10:00 GMT+3.',
     objectGone: 'Šio objekto nebėra.',
     s7: 'Rodoma 7 iš 7 rodmenų',
-    kwh125: '12,5',
+    kwh125: '12,500',
   },
 } as const
 

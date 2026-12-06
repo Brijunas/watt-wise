@@ -1,18 +1,25 @@
 import Alert from '@mui/material/Alert'
-import { useEffect, useState } from 'react'
+import Box from '@mui/material/Box'
+import { useTheme } from '@mui/material/styles'
+import { useEffect, useRef, useState } from 'react'
 
 export interface StatusNoticeProps {
   /** The notice's text; none shows nothing. */
   text: string | undefined
   /** Space above the notice, where it follows other content. */
   spaced?: boolean
+  /**
+   * Keeps the notice at the top of the viewport while its section is scrolled, so a sighted user
+   * sees the outcome of a write made far down a long list. It stays until replaced: no timeout.
+   */
+  sticky?: boolean
 }
 
-// A success notice after an action on another page (a delete, an import). The live region is on
-// the page empty and its text is added after mount, because some screen readers don't announce a
-// region that arrives with its content. The Alert has no live role of its own, so only the polite
-// region announces.
-const StatusNotice = ({ text, spaced = false }: StatusNoticeProps) => {
+// A success notice after an action on another page (a delete, an import) or in the page (a write
+// in the readings). The live region is on the page empty and its text is added after mount, because
+// some screen readers don't announce a region that arrives with its content. The Alert has no live
+// role of its own, so only the polite region announces.
+const StatusNotice = ({ text, spaced = false, sticky = false }: StatusNoticeProps) => {
   const [shownText, setShownText] = useState<string | undefined>(undefined)
   useEffect(() => {
     // A timer, so the empty region has been painted and read before its text arrives.
@@ -23,14 +30,58 @@ const StatusNotice = ({ text, spaced = false }: StatusNoticeProps) => {
       clearTimeout(timer)
     }
   }, [text])
+
+  // A sticky notice covers a band under the app bar. The shell's scroll padding clears only the
+  // bar, so a focused row scrolled to "just in view" could sit under the notice (2.4.11): while the
+  // notice shows, the padding grows by its height. An inline style on <html> beats the shell's.
+  // Only one sticky notice may be mounted at a time: the cleanup removes the property for all.
+  const theme = useTheme()
+  const gap = theme.spacing(1)
+  const noticeRef = useRef<HTMLDivElement>(null)
+  const covering = sticky && shownText !== undefined
+  useEffect(() => {
+    const notice = noticeRef.current
+    if (!covering || notice === null) {
+      return undefined
+    }
+    const root = document.documentElement
+    const apply = () => {
+      // The notice's own top offset (one spacing step) plus one more step of room below it.
+      root.style.scrollPaddingTop = `calc(var(--ww-shell-inset-top, 0px) + ${gap} + ${gap} + ${String(notice.offsetHeight)}px)`
+    }
+    apply()
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(apply)
+    observer?.observe(notice)
+    return () => {
+      observer?.disconnect()
+      root.style.removeProperty('scroll-padding-top')
+    }
+  }, [covering, gap])
+
   return (
-    <div role="status">
+    <Box
+      ref={noticeRef}
+      role="status"
+      sx={
+        sticky
+          ? {
+              position: 'sticky',
+              // Below the shell's fixed bars, whose height the shell publishes.
+              top: `calc(var(--ww-shell-inset-top, 0px) + ${gap})`,
+              zIndex: 1,
+              // The Alert's tint is see-through: rows must not show behind it.
+              backgroundColor: 'background.paper',
+              borderRadius: (theme) => theme.vars.shape.radius.panel,
+            }
+          : undefined
+      }
+    >
       {shownText === undefined ? null : (
         <Alert severity="success" role="none" sx={spaced ? { mt: 2 } : undefined}>
           {shownText}
         </Alert>
       )}
-    </div>
+    </Box>
   )
 }
 

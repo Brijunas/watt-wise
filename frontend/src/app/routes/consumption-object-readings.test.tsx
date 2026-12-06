@@ -33,7 +33,10 @@ afterEach(() => {
 const render = (language: Language, width = 360) =>
   renderRoutesAt(routes, objectPath, { session: 'signedIn', language, width })
 
-const minusKwh = { en: ['0.5', '1', '1.5'], lt: ['0,5', '1', '1,5'] } as const
+const minusKwh = {
+  en: ['0.500', '1.000', '1.500'],
+  lt: ['0,500', '1,000', '1,500'],
+} as const
 
 const summary = {
   en: {
@@ -189,6 +192,27 @@ describe.each(languages)('Readings region in %s', (language) => {
       '2025-10-26',
     ])
   })
+
+  it('leaves the focus on the "Readings" heading after "Go to the last day with readings"', async () => {
+    pinToday()
+    installReadingsApi(autumnReadings())
+    const user = userEvent.setup()
+    render(language)
+    const section = await readingsSection(t.region)
+    await waitForRows(section, 25)
+    const from = within(section).getByLabelText(t.from)
+    await user.clear(from)
+    await user.type(from, '2025-10-25')
+    await user.click(within(section).getByRole('button', { name: t.show }))
+    await waitForRows(section, 49)
+
+    await user.click(within(section).getByRole('button', { name: t.goToLast }))
+
+    await waitForRows(section, 25)
+    expect(document.activeElement).toBe(
+      within(section).getByRole('heading', { level: 2, name: t.region }),
+    )
+  })
 })
 
 describe.each(languages)('Energy type of the readings in %s', (language) => {
@@ -304,8 +328,8 @@ describe.each(languages)('Readings table in %s', (language) => {
   ]
 
   const kwh = {
-    en: ['1,234.5', '0.25', '2.346'],
-    lt: ['1 234,5', '0,25', '2,346'],
+    en: ['1,234.500', '0.250', '2.346'],
+    lt: ['1 234,500', '0,250', '2,346'],
   } as const
 
   it('folds the source into the time cell and drops its column at 360', async () => {

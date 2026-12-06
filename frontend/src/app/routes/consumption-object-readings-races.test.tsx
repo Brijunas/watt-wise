@@ -58,7 +58,10 @@ const settle = () =>
   })
 
 const edit = { en: { save: 'Save' }, lt: { save: 'Įrašyti' } } as const
-const minusKwh = { en: ['0.5', '1', '1.5'], lt: ['0,5', '1', '1,5'] } as const
+const minusKwh = {
+  en: ['0.500', '1.000', '1.500'],
+  lt: ['0,500', '1,000', '1,500'],
+} as const
 const kwhLabel = { en: 'Energy, kWh', lt: 'Energija, kWh' } as const
 const menuName = { en: 'Actions', lt: 'Veiksmai' } as const
 

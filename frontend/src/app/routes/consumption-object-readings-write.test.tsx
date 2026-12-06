@@ -53,7 +53,7 @@ const w = {
     oct26: 'Oct 26, 2025',
     oct25: 'Oct 25, 2025',
     extent25: 'Stored readings: Oct 25, 2025 to Oct 25, 2025',
-    kwh305: '30.5',
+    kwh305: '30.500',
     objectGone: 'This object no longer exists.',
   },
   lt: {
@@ -75,7 +75,7 @@ const w = {
     oct26: '2025-10-26',
     oct25: '2025-10-25',
     extent25: 'Saugomi rodmenys: nuo 2025-10-25 iki 2025-10-25',
-    kwh305: '30,5',
+    kwh305: '30,500',
     objectGone: 'Šio objekto nebėra.',
   },
 } as const
@@ -371,6 +371,26 @@ describe.each(languages)('Edit a reading in %s', (language) => {
       false,
       x.changed(t.sample26a),
     ])
+  })
+
+  it('keeps the notice below the app bar while it shows, and frees the scroll padding when it goes', async () => {
+    const user = userEvent.setup()
+    const { section } = await openAutumn(language)
+    await chooseFromMenu(user, section, language, t.sample26a, 'edit')
+    const dialog = await screen.findByRole('dialog', { name: named(x.editTitle(t.sample26a)) })
+    await user.click(within(dialog).getByRole('button', { name: x.save }))
+    await within(section).findByText(named(x.changed(t.sample26a)))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+    const whileShown = document.documentElement.style.scrollPaddingTop
+
+    await user.click(within(section).getByRole('button', { name: t.show }))
+
+    expect([
+      whileShown.includes('--ww-shell-inset-top'),
+      document.documentElement.style.scrollPaddingTop,
+    ]).toEqual([true, ''])
   })
 
   it('removes the notice when another range is shown', async () => {

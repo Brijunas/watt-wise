@@ -56,23 +56,24 @@ describe.each(zones)('with the machine in %s', (zone) => {
       expect(spaced(formatVilniusSampleTime(instant, 'en'))).toBe(expected)
     })
 
-    // The semicolon before the zone is this Node's ICU data; only no-break spaces are normalised.
+    // The zone follows the time after one plain space (ICU's own join is a semicolon): exact, no
+    // normalising.
     it.each([
-      ['winter time', '2024-12-31T22:00:00Z', '2025-01-01 00:00; GMT+2'],
-      ['summer time', '2025-07-01T09:30:00Z', '2025-07-01 12:30; GMT+3'],
+      ['winter time', '2024-12-31T22:00:00Z', '2025-01-01 00:00 GMT+2'],
+      ['summer time', '2025-07-01T09:30:00Z', '2025-07-01 12:30 GMT+3'],
       [
         'the first pass of the repeated October hour',
         '2025-10-26T00:30:00Z',
-        '2025-10-26 03:30; GMT+3',
+        '2025-10-26 03:30 GMT+3',
       ],
       [
         'the second pass of the repeated October hour',
         '2025-10-26T01:30:00Z',
-        '2025-10-26 03:30; GMT+2',
+        '2025-10-26 03:30 GMT+2',
       ],
     ])('reads %s in Lithuanian', (_name, instant, expected) => {
       inZone()
-      expect(spaced(formatVilniusSampleTime(instant, 'lt'))).toBe(expected)
+      expect(formatVilniusSampleTime(instant, 'lt')).toBe(expected)
     })
   })
 
@@ -108,12 +109,20 @@ describe.each(zones)('the day and time helpers with the machine in %s', (zone) =
       ['midnight in Lithuanian', '2024-12-31T22:00:00Z', 'lt', false, '00:00'],
       ['the first pass with its zone', '2025-10-26T00:00:00Z', 'en', true, '03:00 GMT+3'],
       ['the second pass with its zone', '2025-10-26T01:00:00Z', 'en', true, '03:00 GMT+2'],
-      ['the first pass in Lithuanian', '2025-10-26T00:00:00Z', 'lt', true, '03:00; GMT+3'],
-      ['the second pass in Lithuanian', '2025-10-26T01:00:00Z', 'lt', true, '03:00; GMT+2'],
+      ['the first pass in Lithuanian', '2025-10-26T00:00:00Z', 'lt', true, '03:00 GMT+3'],
+      ['the second pass in Lithuanian', '2025-10-26T01:00:00Z', 'lt', true, '03:00 GMT+2'],
       ['the afternoon in 24 hours', '2025-07-01T13:45:00Z', 'en', false, '16:45'],
     ])('reads %s', (_name, instant, language, withZone, expected) => {
       inZone()
-      expect(spaced(formatVilniusTime(instant, language, withZone))).toBe(expected)
+      expect(formatVilniusTime(instant, language, withZone)).toBe(expected)
+    })
+
+    it.each([
+      ['English', 'en'],
+      ['Lithuanian', 'lt'],
+    ])('joins the zone name to the time with one plain space in %s', (_name, language) => {
+      inZone()
+      expect(formatVilniusTime('2025-10-26T00:00:00Z', language, true)).toMatch(/^03:00 GMT\+3$/)
     })
   })
 

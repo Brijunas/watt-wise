@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box'
 import TableBody from '@mui/material/TableBody'
 import TableCell from '@mui/material/TableCell'
 import TableRow from '@mui/material/TableRow'
@@ -24,7 +25,11 @@ export interface ReadingDayGroupsProps {
 const ReadingDayGroups = ({ groups, compact, onOpenMenu }: ReadingDayGroupsProps) => {
   const { t, i18n } = useTranslation('consumption')
   const language = i18n.resolvedLanguage
-  const number = new Intl.NumberFormat(language, { maximumFractionDigits: 3 })
+  // Always three decimals (the most a reading has), so the decimal points line up in the column.
+  const number = new Intl.NumberFormat(language, {
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3,
+  })
   const columns = compact ? 3 : 4
   const sourceText = (reading: ReadingResponse) => {
     const source = t(`readings.source.${reading.source}`)
@@ -48,14 +53,20 @@ const ReadingDayGroups = ({ groups, compact, onOpenMenu }: ReadingDayGroupsProps
         {group.readings.map((reading) => (
           <TableRow key={reading.startUtc}>
             <TableCell component="th" scope="row">
-              {formatVilniusTime(reading.startUtc, language, withZone)}
+              {/* A time never breaks across lines; the source under it may wrap. */}
+              <Box component="span" sx={{ whiteSpace: 'nowrap' }}>
+                {formatVilniusTime(reading.startUtc, language, withZone)}
+              </Box>
               {compact ? (
                 <Typography variant="body2" color="text.secondary">
                   {sourceText(reading)}
                 </Typography>
               ) : null}
             </TableCell>
-            <TableCell align="right" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+            <TableCell
+              align="right"
+              sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+            >
               {number.format(reading.kwh)}
             </TableCell>
             {compact ? null : <TableCell>{sourceText(reading)}</TableCell>}

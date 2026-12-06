@@ -109,7 +109,11 @@ describe.each(languages)('Loading more readings in %s', (language) => {
     await clickLoadMore(user, section, language)
     await waitForRows(section, 7)
 
-    expect(rowTexts(section).map((row) => row[1])).toEqual(['1', '2', '3', '4', '5', '6', '7'])
+    expect(rowTexts(section).map((row) => row[1])).toEqual(
+      language === 'en'
+        ? ['1.000', '2.000', '3.000', '4.000', '5.000', '6.000', '7.000']
+        : ['1,000', '2,000', '3,000', '4,000', '5,000', '6,000', '7,000'],
+    )
   })
 
   it('puts one day header over a day that goes on across the pages', async () => {

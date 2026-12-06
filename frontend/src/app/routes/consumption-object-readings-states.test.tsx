@@ -43,6 +43,7 @@ const text = {
     kwh: 'Energy, kWh',
     save: 'Save',
     edited: '30.5',
+    editedShown: '30.500',
     first: 'Oct 20, 2025, 12:00 AM GMT+3',
     s6of6: 'Showing 6 of 6 readings',
     s6of7: 'Showing 6 of 7 readings',
@@ -59,6 +60,7 @@ const text = {
     kwh: 'Energija, kWh',
     save: 'Įrašyti',
     edited: '30,5',
+    editedShown: '30,500',
     first: '2025-10-20 00:00 GMT+3',
     s6of6: 'Rodoma 6 iš 6 rodmenų',
     s6of7: 'Rodoma 6 iš 7 rodmenų',
@@ -156,7 +158,7 @@ describe.each(languages)('Failed loads of the readings in %s', (language) => {
     await user.click(within(section).getByRole('button', { name: t.retry }))
 
     await waitFor(() => {
-      expect(rowTexts(section)[4]).toEqual(['03:00 GMT+2', x.edited, t.manual, ''])
+      expect(rowTexts(section)[4]).toEqual(['03:00 GMT+2', x.editedShown, t.manual, ''])
     })
     expect(within(section).queryByText(t.network)).toBeNull()
   })
@@ -277,6 +279,8 @@ const sevenReadings = () =>
 describe.each(languages)('Several pages of the readings, then a write, in %s', (language) => {
   const t = readingsText[language]
   const x = text[language]
+  // The decimal separator: a kWh always shows three decimals.
+  const p = { en: '.', lt: ',' }[language]
 
   const openPaged = async (loadedPages: number) => {
     pinToday()
@@ -309,12 +313,12 @@ describe.each(languages)('Several pages of the readings, then a write, in %s', (
 
     await waitFor(() => {
       expect(timesAndKwh(section)).toEqual([
-        ['01:00', '2'],
-        ['02:00', '3'],
-        ['03:00', '4'],
-        ['04:00', '5'],
-        ['05:00', '6'],
-        ['06:00', '7'],
+        ['01:00', `2${p}000`],
+        ['02:00', `3${p}000`],
+        ['03:00', `4${p}000`],
+        ['04:00', `5${p}000`],
+        ['05:00', `6${p}000`],
+        ['06:00', `7${p}000`],
       ])
     })
     expect([
@@ -341,7 +345,12 @@ describe.each(languages)('Several pages of the readings, then a write, in %s', (
       api.listRequests
         .map((url) => url.searchParams.get('cursor'))
         .filter((cursor) => cursor !== null && !cursor.endsWith('Z')),
-    ]).toEqual([['2', '3', '4', '5', '6', '7'], 'P', null, []])
+    ]).toEqual([
+      [`2${p}000`, `3${p}000`, `4${p}000`, `5${p}000`, `6${p}000`, `7${p}000`],
+      'P',
+      null,
+      [],
+    ])
   })
 
   it('shows every page again when a chain that shrank to one page grows back', async () => {
@@ -368,7 +377,10 @@ describe.each(languages)('Several pages of the readings, then a write, in %s', (
     expect([
       timesAndKwh(section).map((row) => row[1]),
       within(section).queryByRole('button', { name: t.loadMore }),
-    ]).toEqual([['1', '2', '3', '4', '5', '6', '7'], null])
+    ]).toEqual([
+      [`1${p}000`, `2${p}000`, `3${p}000`, `4${p}000`, `5${p}000`, `6${p}000`, `7${p}000`],
+      null,
+    ])
   })
 
   it('keeps the same rows, the total and Load more after an edit on the first page', async () => {
@@ -383,7 +395,7 @@ describe.each(languages)('Several pages of the readings, then a write, in %s', (
     await user.click(within(dialog).getByRole('button', { name: x.save }))
 
     await waitFor(() => {
-      expect(timesAndKwh(section)[0]).toEqual(['00:00', '10'])
+      expect(timesAndKwh(section)[0]).toEqual(['00:00', `10${p}000`])
     })
     expect([
       timesAndKwh(section).map((row) => row[0]),
@@ -520,6 +532,7 @@ describe.each(languages)('Shown pages start again on a change, in %s', (language
     en: { s3of7: 'Showing 3 of 7 readings' },
     lt: { s3of7: 'Rodoma 3 iš 7 rodmenų' },
   }[language]
+  const p = { en: '.', lt: ',' }[language]
 
   const bothTypes = () => [
     ...sevenReadings(),
@@ -565,7 +578,11 @@ describe.each(languages)('Shown pages start again on a change, in %s', (language
     await user.click(within(section).getByRole('radio', { name: t.typeMinus }))
 
     await waitFor(() => {
-      expect(rowTexts(section).map((row) => row[1])).toEqual(['100', '101', '102'])
+      expect(rowTexts(section).map((row) => row[1])).toEqual([
+        `100${p}000`,
+        `101${p}000`,
+        `102${p}000`,
+      ])
     })
     expect([
       within(section).getByText(named(x.s3of7)).tagName,
@@ -582,7 +599,11 @@ describe.each(languages)('Shown pages start again on a change, in %s', (language
     await waitForRows(section, 3)
     await user.click(within(section).getByRole('radio', { name: t.typeMinus }))
     await waitFor(() => {
-      expect(rowTexts(section).map((row) => row[1])).toEqual(['100', '101', '102'])
+      expect(rowTexts(section).map((row) => row[1])).toEqual([
+        `100${p}000`,
+        `101${p}000`,
+        `102${p}000`,
+      ])
     })
     await user.click(within(section).getByRole('button', { name: t.loadMore }))
     await waitForRows(section, 6)
@@ -590,7 +611,7 @@ describe.each(languages)('Shown pages start again on a change, in %s', (language
     await user.click(within(section).getByRole('radio', { name: t.typePlus }))
 
     await waitFor(() => {
-      expect(rowTexts(section).map((row) => row[1])).toEqual(['1', '2', '3'])
+      expect(rowTexts(section).map((row) => row[1])).toEqual([`1${p}000`, `2${p}000`, `3${p}000`])
     })
     expect(within(section).getByRole('button', { name: t.loadMore }).tagName).toBe('BUTTON')
   })

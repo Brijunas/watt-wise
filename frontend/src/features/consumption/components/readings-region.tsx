@@ -189,6 +189,9 @@ const ReadingsRegion = ({ objectId }: ReadingsRegionProps) => {
           }}
           onGoToLast={(day) => {
             changeRange({ from: day, to: day })
+            // The button leaves with the list, which starts again on the new range: the heading
+            // takes the focus, as after a delete, so the user keeps their place in the region.
+            setHeadingFocus((count) => count + 1)
           }}
           onChangeRange={() => {
             // The From input's ref belongs to react-hook-form (FormTextField takes no `inputRef`),
@@ -272,7 +275,8 @@ const ReadingsRegion = ({ objectId }: ReadingsRegionProps) => {
   return (
     <Stack component="section" spacing={2} aria-labelledby={headingId}>
       {heading}
-      <StatusNotice key={notice?.id ?? 0} text={notice?.text} />
+      {/* Sticky: after a write far down a long list the notice stays in view, with the region. */}
+      <StatusNotice key={notice?.id ?? 0} text={notice?.text} sticky />
       {body}
     </Stack>
   )

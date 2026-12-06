@@ -54,15 +54,18 @@ const ReadingsTable = ({
       tabIndex={0}
       aria-label={t('readings.table.label')}
     >
-      <Table size="small" sx={{ tableLayout: 'fixed', '& th, & td': { overflowWrap: 'anywhere' } }}>
+      {/* Fixed layout, so an appended page doesn't measure the earlier rows again, with column widths
+          and a minimum width in rem: at a large text size the table is wider than its box and the
+          box scrolls, instead of squeezing the columns to a character a line. */}
+      <Table size="small" sx={{ tableLayout: 'fixed', minWidth: compact ? '18rem' : '30rem' }}>
         <TableHead>
           <TableRow>
             <TableCell scope="col">{t('readings.table.time')}</TableCell>
-            <TableCell scope="col" align="right" sx={{ width: compact ? '30%' : '25%' }}>
+            <TableCell scope="col" align="right" sx={{ width: '7rem' }}>
               {t('readings.table.kwh')}
             </TableCell>
             {compact ? null : (
-              <TableCell scope="col" sx={{ width: '30%' }}>
+              <TableCell scope="col" sx={{ width: '10rem' }}>
                 {t('readings.table.source')}
               </TableCell>
             )}

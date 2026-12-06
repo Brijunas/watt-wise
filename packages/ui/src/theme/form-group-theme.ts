@@ -23,7 +23,9 @@ export const formGroupTheme: ThemeOptions['components'] = {
               [`&.${radioGroupClasses.root}`]: {
                 display: 'inline-flex',
                 maxWidth: '100%',
-                flexWrap: 'nowrap',
+                // A long label or a large text size wraps the pills onto another row, so none is cut
+                // off at the container's edge.
+                flexWrap: 'wrap',
                 gap: theme.spacing(0.5),
                 padding: theme.spacing(0.5),
                 backgroundColor: theme.vars.palette.surface2,
@@ -31,6 +33,7 @@ export const formGroupTheme: ThemeOptions['components'] = {
                 [`& .${formControlLabelClasses.root}`]: {
                   position: 'relative',
                   flex: '1 1 auto',
+                  minWidth: 0,
                   justifyContent: 'center',
                   minHeight: theme.spacing(5.5),
                   margin: 0,

@@ -100,12 +100,12 @@ export const springDayTimes = [
   '23:00 GMT+3',
 ]
 
-/** Text with every run of white space (no-break spaces too) and every `;` made one space. */
-export const plain = (text: string | null) => (text ?? '').replace(/[\s;]+/g, ' ').trim()
+/** Text with every run of white space (no-break spaces too) made one space; a `;` stays. */
+export const plain = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim()
 
 /**
- * Matches an accessible name or a text after `plain`. Intl puts no-break spaces in times and
- * Lithuanian's ICU data a `;` before the zone, and they differ between ICU versions.
+ * Matches an accessible name or a text after `plain`. Intl puts no-break spaces in dates and
+ * times, and they differ between ICU versions. The zone follows the time after one plain space.
  */
 export const named = (expected: string) => (name: string) => plain(name) === expected
 

@@ -202,12 +202,13 @@ describe('segmented RadioGroup row', () => {
     expect([unchecked?.matches(selector), checked?.matches(selector)]).toEqual([true, false])
   })
 
-  it('keeps the track inside its container unwrapped, with each pill stretched and centred', () => {
+  it('keeps the track inside its container, wrapping the pills, each stretched, centred and shrinkable', () => {
     const track = at(variantStyle(rootStyle('MuiFormGroup'), { row: true }), '&.MuiRadioGroup-root')
 
-    expect(track).toMatchObject({ maxWidth: '100%', flexWrap: 'nowrap' })
+    expect(track).toMatchObject({ maxWidth: '100%', flexWrap: 'wrap' })
     expect(at(track, '& .MuiFormControlLabel-root')).toMatchObject({
       flex: '1 1 auto',
+      minWidth: 0,
       justifyContent: 'center',
     })
   })
